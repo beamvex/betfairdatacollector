@@ -1,70 +1,5 @@
 [
   {
-    "href": "greyhound-racing/market/1.244379703",
-    "text": "10:57",
-    "timestamp": "2025-05-31T10:57:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379705",
-    "text": "11:13",
-    "timestamp": "2025-05-31T11:13:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379707",
-    "text": "11:29",
-    "timestamp": "2025-05-31T11:29:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379709",
-    "text": "11:47",
-    "timestamp": "2025-05-31T11:47:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379711",
-    "text": "12:04",
-    "timestamp": "2025-05-31T12:04:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379713",
-    "text": "12:21",
-    "timestamp": "2025-05-31T12:21:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379715",
-    "text": "12:38",
-    "timestamp": "2025-05-31T12:38:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379717",
-    "text": "12:54",
-    "timestamp": "2025-05-31T12:54:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379719",
-    "text": "13:12",
-    "timestamp": "2025-05-31T13:12:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379721",
-    "text": "13:29",
-    "timestamp": "2025-05-31T13:29:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379723",
-    "text": "13:47",
-    "timestamp": "2025-05-31T13:47:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244380185",
-    "text": "11:01",
-    "timestamp": "2025-05-31T11:01:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244380187",
-    "text": "11:18",
-    "timestamp": "2025-05-31T11:18:00.000Z"
-  },
-  {
     "href": "greyhound-racing/market/1.244380189",
     "text": "11:34",
     "timestamp": "2025-05-31T11:34:00.000Z"
@@ -115,16 +50,6 @@
     "timestamp": "2025-05-31T14:07:00.000Z"
   },
   {
-    "href": "greyhound-racing/market/1.244379188",
-    "text": "11:09",
-    "timestamp": "2025-05-31T11:09:00.000Z"
-  },
-  {
-    "href": "greyhound-racing/market/1.244379190",
-    "text": "11:27",
-    "timestamp": "2025-05-31T11:27:00.000Z"
-  },
-  {
     "href": "greyhound-racing/market/1.244379192",
     "text": "11:43",
     "timestamp": "2025-05-31T11:43:00.000Z"
@@ -173,6 +98,46 @@
     "href": "greyhound-racing/market/1.244379210",
     "text": "14:14",
     "timestamp": "2025-05-31T14:14:00.000Z"
+  },
+  {
+    "href": "greyhound-racing/market/1.244379709",
+    "text": "11:47",
+    "timestamp": "2025-05-31T11:47:00.000Z"
+  },
+  {
+    "href": "greyhound-racing/market/1.244379711",
+    "text": "12:04",
+    "timestamp": "2025-05-31T12:04:00.000Z"
+  },
+  {
+    "href": "greyhound-racing/market/1.244379713",
+    "text": "12:21",
+    "timestamp": "2025-05-31T12:21:00.000Z"
+  },
+  {
+    "href": "greyhound-racing/market/1.244379715",
+    "text": "12:38",
+    "timestamp": "2025-05-31T12:38:00.000Z"
+  },
+  {
+    "href": "greyhound-racing/market/1.244379717",
+    "text": "12:54",
+    "timestamp": "2025-05-31T12:54:00.000Z"
+  },
+  {
+    "href": "greyhound-racing/market/1.244379719",
+    "text": "13:12",
+    "timestamp": "2025-05-31T13:12:00.000Z"
+  },
+  {
+    "href": "greyhound-racing/market/1.244379721",
+    "text": "13:29",
+    "timestamp": "2025-05-31T13:29:00.000Z"
+  },
+  {
+    "href": "greyhound-racing/market/1.244379723",
+    "text": "13:47",
+    "timestamp": "2025-05-31T13:47:00.000Z"
   },
   {
     "href": "greyhound-racing/market/1.244380375",

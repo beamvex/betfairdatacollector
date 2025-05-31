@@ -3,6 +3,8 @@ import { test as base, expect } from '@playwright/test';
 import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import fs from 'fs';
 import path from 'path';
+import { toDate } from 'date-fns';
+import { formatInTimeZone } from 'date-fns-tz';
 
 // Extend the test fixture to include cookie handling
 // Add stealth plugin
@@ -68,19 +70,33 @@ test('collect race links continuously', async ({ page, context }) => {
       await page.waitForSelector('a.race-link', { timeout: 30000 });
 
       // Collect all race links
-      const raceLinks = await page.evaluate(() => {
+      const rawRaceLinks = await page.evaluate(() => {
         const links = Array.from(document.querySelectorAll('a.race-link'));
         return links.map(link => ({
           href: link.getAttribute('href'),
-          text: link.textContent?.trim() || '',
-          timestamp: (() => {
-            const timeStr = link.textContent?.trim() || '';
-            const [hours, minutes] = timeStr.split(':').map(Number);
-            const today = new Date();
-            today.setHours(hours || 0, minutes || 0, 0, 0);
-            return today.toISOString();
-          })()
+          text: link.textContent?.trim() || ''
         }));
+      });
+
+      // Process timestamps outside browser context
+      const currentTime = new Date();
+      const raceLinks = rawRaceLinks.map(link => {
+        const timeStr = link.text;
+        const [hours, minutes] = timeStr.split(':').map(Number);
+        
+        const raceDate = new Date();
+        const currentHours = currentTime.getHours();
+        const currentMinutes = currentTime.getMinutes();
+        
+        if (hours < currentHours || (hours === currentHours && minutes <= currentMinutes)) {
+          raceDate.setDate(raceDate.getDate() + 1);
+        }
+        raceDate.setHours(hours || 0, minutes || 0, 0, 0);
+        
+        return {
+          ...link,
+          timestamp: raceDate.toISOString()
+        };
       });
 
       // Save to JSON file
@@ -88,19 +104,35 @@ test('collect race links continuously', async ({ page, context }) => {
       fs.writeFileSync(outputPath, JSON.stringify(raceLinks, null, 2));
       console.log(`Saved ${raceLinks.length} race links to ${outputPath}`);
 
-      // sort the race links by timestamp
-      raceLinks.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-
       // Process race links continuously
       const openPages = new Map(); // Track open pages
+      let upcomingRaces = [...raceLinks]; // Create a copy of race links to modify
       
       while (true) {
-        const now = new Date();
+        const currentTime = toDate(new Date());
         
-        for (const raceLink of raceLinks) {
+        // Remove past races and sort remaining ones
+        upcomingRaces = upcomingRaces.filter(race => {
+          const raceTime = new Date(race.timestamp);
+          return raceTime.getTime() > currentTime.getTime();
+        }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+
+        // Find the next upcoming race (will be the first one after filtering and sorting)
+        const nextRace = upcomingRaces[0];
+        
+        // Calculate seconds until next race
+        const secondsUntilNext = nextRace ? 
+          Math.floor((new Date(nextRace.timestamp).getTime() - currentTime.getTime()) / 1000) : 
+          0;
+
+        console.log(`Current time: ${formatInTimeZone(currentTime, 'Europe/London', 'HH:mm:ss')} (London) | ${nextRace ? 
+          `Next race at ${nextRace.text} (${formatInTimeZone(new Date(nextRace.timestamp), 'Europe/London', 'HH:mm:ss')}) - ${secondsUntilNext} seconds remaining` : 
+          'No upcoming races'}`);
+        
+        for (const raceLink of upcomingRaces) {
           const raceTime = new Date(raceLink.timestamp);
-          const timeUntilRace = raceTime.getTime() - now.getTime();
-          const timeAfterRace = now.getTime() - raceTime.getTime();
+          const timeUntilRace = raceTime.getTime() - currentTime.getTime();
+          const timeAfterRace = currentTime.getTime() - raceTime.getTime();
           
           // Open page 2 minutes before race if not already open
           if (timeUntilRace <= 120000 && timeUntilRace > 0 && !openPages.has(raceLink.text)) {
@@ -118,12 +150,12 @@ test('collect race links continuously', async ({ page, context }) => {
             openPages.delete(raceLink.text);
           }
         }
-        
+
         // Wait 1 second before next check
         await page.waitForTimeout(1000);
       }
 
-      // Wait 5 minutes before checking for new races
+      // Wait 5 minutes before checking for new races 
       console.log('Waiting 5 minutes before checking for new races...');
       await page.waitForTimeout(5 * 60 * 1000);
       
