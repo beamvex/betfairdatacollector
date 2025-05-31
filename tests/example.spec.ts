@@ -1,10 +1,28 @@
+import { test as base, Page } from '@playwright/test';
 import { chromium } from 'playwright-extra';
-import { test as base, expect } from '@playwright/test';
 import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 import fs from 'fs';
 import path from 'path';
 import { toDate } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
+
+// Helper function to save HTML content
+async function saveRaceHtml(page: Page, raceTime: Date) {
+  const html = await page.content();
+  const year = raceTime.getFullYear();
+  const month = String(raceTime.getMonth() + 1).padStart(2, '0');
+  const day = String(raceTime.getDate()).padStart(2, '0');
+  const hour = String(raceTime.getHours()).padStart(2, '0');
+  const minute = String(raceTime.getMinutes()).padStart(2, '0');
+  const timestamp = raceTime.getTime();
+
+  const dirPath = path.join(__dirname, 'race-data', String(year), month, day, hour, minute);
+  await fs.promises.mkdir(dirPath, { recursive: true });
+
+  const filePath = path.join(dirPath, `${timestamp}.html`);
+  await fs.promises.writeFile(filePath, html);
+  console.log(`Saved race HTML to ${filePath}`);
+}
 
 // Extend the test fixture to include cookie handling
 // Add stealth plugin
@@ -139,12 +157,28 @@ test('collect race links continuously', async ({ page, context }) => {
           const timeUntilRace = raceTime.getTime() - currentTime.getTime();
           const timeAfterRace = currentTime.getTime() - raceTime.getTime();
           
+          // Save HTML content every minute for open races
+          if (openPages.has(raceLink.text)) {
+            const pageInfo = openPages.get(raceLink.text)!;
+            const timeSinceLastSave = Date.now() - pageInfo.lastSaveTime;
+            if (timeSinceLastSave >= 60000) { // Save every minute
+              await saveRaceHtml(pageInfo.page, pageInfo.raceTime);
+              pageInfo.lastSaveTime = Date.now();
+            }
+          }
+
           // Open page 2 minutes before race if not already open
           if (timeUntilRace <= 120000 && timeUntilRace > 0 && !openPages.has(raceLink.text)) {
             console.log(`Opening race at ${raceLink.text} (${raceTime.toISOString()})`);
             const newPage = await context.newPage();
             await newPage.goto(`https://www.betfair.com/exchange/plus/${raceLink.href}`);
-            openPages.set(raceLink.text, { page: newPage, raceTime });
+            // Save initial HTML content
+            await saveRaceHtml(newPage, raceTime);
+            openPages.set(raceLink.text, { 
+              page: newPage, 
+              raceTime,
+              lastSaveTime: Date.now() 
+            });
           }
           
           // Close page 5 minutes after race
