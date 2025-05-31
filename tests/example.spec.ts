@@ -79,19 +79,24 @@ test('collect race links continuously', async ({ page, context }) => {
       });
 
       // Process timestamps outside browser context
-      const currentTime = new Date();
+      // Get current time in London
+      const now = new Date();
+      const londonTime = formatInTimeZone(now, 'Europe/London', 'yyyy-MM-dd');
+      const currentLondonTime = formatInTimeZone(now, 'Europe/London', 'HH:mm:ss');
+      const [currentHours, currentMinutes] = currentLondonTime.split(':').map(Number);
+
       const raceLinks = rawRaceLinks.map(link => {
         const timeStr = link.text;
         const [hours, minutes] = timeStr.split(':').map(Number);
         
-        const raceDate = new Date();
-        const currentHours = currentTime.getHours();
-        const currentMinutes = currentTime.getMinutes();
+        // Create date string in London timezone
+        let dateStr = `${londonTime}T${timeStr.padStart(5, '0')}:00+01:00`;
+        let raceDate = new Date(dateStr);
         
+        // If race time is earlier than current time, it must be tomorrow
         if (hours < currentHours || (hours === currentHours && minutes <= currentMinutes)) {
-          raceDate.setDate(raceDate.getDate() + 1);
+          raceDate = new Date(raceDate.getTime() + 24 * 60 * 60 * 1000);
         }
-        raceDate.setHours(hours || 0, minutes || 0, 0, 0);
         
         return {
           ...link,
@@ -109,7 +114,7 @@ test('collect race links continuously', async ({ page, context }) => {
       let upcomingRaces = [...raceLinks]; // Create a copy of race links to modify
       
       while (true) {
-        const currentTime = toDate(new Date());
+        const currentTime = new Date();
         
         // Remove past races and sort remaining ones
         upcomingRaces = upcomingRaces.filter(race => {
