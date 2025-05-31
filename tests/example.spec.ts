@@ -91,19 +91,36 @@ test('collect race links continuously', async ({ page, context }) => {
       // sort the race links by timestamp
       raceLinks.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
 
-      // Process each race link
-      for (const raceLink of raceLinks) {
-        const raceTime = new Date(raceLink.timestamp);
+      // Process race links continuously
+      const openPages = new Map(); // Track open pages
+      
+      while (true) {
         const now = new Date();
-        const diff = raceTime.getTime() - now.getTime();
         
-        if (diff > 0) {
-          console.log(`Waiting for race at ${raceLink.text} (${raceTime.toISOString()})`);
-          await page.waitForTimeout(diff - 120000);
-          const newPage = await context.newPage();
-          await newPage.goto(`https://www.betfair.com/exchange/plus/${raceLink.href}`);
-          console.log(`Opened race at ${raceLink.text}`);
+        for (const raceLink of raceLinks) {
+          const raceTime = new Date(raceLink.timestamp);
+          const timeUntilRace = raceTime.getTime() - now.getTime();
+          const timeAfterRace = now.getTime() - raceTime.getTime();
+          
+          // Open page 2 minutes before race if not already open
+          if (timeUntilRace <= 120000 && timeUntilRace > 0 && !openPages.has(raceLink.text)) {
+            console.log(`Opening race at ${raceLink.text} (${raceTime.toISOString()})`);
+            const newPage = await context.newPage();
+            await newPage.goto(`https://www.betfair.com/exchange/plus/${raceLink.href}`);
+            openPages.set(raceLink.text, { page: newPage, raceTime });
+          }
+          
+          // Close page 5 minutes after race
+          if (timeAfterRace >= 300000 && openPages.has(raceLink.text)) {
+            console.log(`Closing race at ${raceLink.text}`);
+            const pageInfo = openPages.get(raceLink.text);
+            await pageInfo.page.close();
+            openPages.delete(raceLink.text);
+          }
         }
+        
+        // Wait 1 second before next check
+        await page.waitForTimeout(1000);
       }
 
       // Wait 5 minutes before checking for new races
