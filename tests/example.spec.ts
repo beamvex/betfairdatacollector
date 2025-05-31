@@ -132,7 +132,7 @@ test('collect race links continuously', async ({ page, context }) => {
       console.log(`Saved ${raceLinks.length} race links to ${outputPath}`);
 
       // Process race links continuously
-      const openPages = new Map(); // Track open pages
+      const openPages:Record<string, { page: Page, raceTime: Date, lastSaveTime: number }> = {}; // Track open pages
       let upcomingRaces = [...raceLinks]; // Create a copy of race links to modify
       
       while (true) {
@@ -161,9 +161,11 @@ test('collect race links continuously', async ({ page, context }) => {
           const timeUntilRace = raceTime.getTime() - currentTime.getTime();
           const timeAfterRace = currentTime.getTime() - raceTime.getTime();
           
+          //console.log(`Race ${raceLink.text} (${formatInTimeZone(raceTime, 'Europe/London', 'HH:mm:ss')}) - ${timeUntilRace / 1000} seconds until race`);
+          //console.log('openPages', Object.keys(openPages));
           // Save HTML content every second for open races
-          if (openPages.has(raceLink.text)) {
-            const pageInfo = openPages.get(raceLink.text)!;
+          if (openPages[raceLink.text]) {
+            const pageInfo = openPages[raceLink.text];
             const timeSinceLastSave = Date.now() - pageInfo.lastSaveTime;
             if (timeSinceLastSave >= 1000) { // Save every second
               try {
@@ -176,25 +178,25 @@ test('collect race links continuously', async ({ page, context }) => {
           }
 
           // Open page 2 minutes before race if not already open
-          if (timeUntilRace <= 120000 && timeUntilRace > 0 && !openPages.has(raceLink.text)) {
+          if (timeUntilRace <= 120000 && timeUntilRace > 0 && !openPages[raceLink.text]) {
             console.log(`Opening race at ${raceLink.text} (${raceTime.toISOString()})`);
             const newPage = await context.newPage();
             await newPage.goto(`https://www.betfair.com/exchange/plus/${raceLink.href}`);
             // Save initial HTML content
             await saveRaceHtml(newPage, new Date(), raceLink.text);
-            openPages.set(raceLink.text, { 
+            openPages[raceLink.text] =  { 
               page: newPage, 
               raceTime,
               lastSaveTime: Date.now() 
-            });
+            };
            }
           
           // Close page 5 minutes after race
-          if (timeAfterRace >= 300000 && openPages.has(raceLink.text)) {
+          if (timeAfterRace >= 300000 && openPages[raceLink.text]) {
             console.log(`Closing race at ${raceLink.text}`);
-            const pageInfo = openPages.get(raceLink.text);
+            const pageInfo = openPages[raceLink.text];
             await pageInfo.page.close();
-            openPages.delete(raceLink.text);
+            delete openPages[raceLink.text];
           }
         }
 
