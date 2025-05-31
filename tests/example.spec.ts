@@ -6,6 +6,8 @@ import * as path from 'path';
 import { formatInTimeZone } from 'date-fns-tz';
 import { set, addDays } from 'date-fns';
 
+
+
 interface RaceLink {
   href: string;
   text: string;
@@ -43,22 +45,7 @@ chromium.use(StealthPlugin());
 
 const test = base.extend({
   context: async ({ browser }, use) => {
-    const context = await browser.newContext({
-      userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36'
-    });
-    
-    // Load cookies if they exist
-    try {
-      const cookiesFile = path.join(__dirname, 'cookies.json');
-      if (fs.existsSync(cookiesFile)) {
-        const cookies = JSON.parse(fs.readFileSync(cookiesFile, 'utf8'));
-        await context.addCookies(cookies);
-      }
-    } catch (error) {
-      console.error('Error loading cookies:', error);
-    }
-
-    await use(context);
+    const context = await setup(browser, use);
 
     // Save cookies after the test
     try {
@@ -78,6 +65,26 @@ const test = base.extend({
     await use(page);
   },
 });
+
+async function setup(browser, use) {
+  const context = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36'
+  });
+
+  // Load cookies if they exist
+  try {
+    const cookiesFile = path.join(__dirname, 'cookies.json');
+    if (fs.existsSync(cookiesFile)) {
+      const cookies = JSON.parse(fs.readFileSync(cookiesFile, 'utf8'));
+      await context.addCookies(cookies);
+    }
+  } catch (error) {
+    console.error('Error loading cookies:', error);
+  }
+
+  await use(context);
+  return context;
+}
 
 async function acceptCookieConsent(page) {
   try {
@@ -113,62 +120,11 @@ test('collect race links continuously', async ({ browser }) => {
       await mainPage.goto('https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339');
       await mainPage.waitForLoadState('networkidle');
 
-      // Get all race links and timestamps
-      interface RaceLink {
-        href: string;
-        text: string;
-      }
 
-      const raceLinks = await mainPage.evaluate(() => {
-        const links = Array.from(document.querySelectorAll('a.race-link'));
-        console.log('Found race links:', links.length);
-        return links.map(link => {
-          const href = link.getAttribute('href') || '';
-          const text = link.textContent?.trim() || '';
-          console.log('Race link:', { href, text });
-          return { href, text };
-        });
-      }) as RaceLink[];
+      const raceLinks = await getRaces(mainPage);
 
       // Filter and process race links
-      const processedLinks: ProcessedRaceLink[] = [];
-      for (const link of raceLinks) {
-        if (!link.text || !link.href) continue;
-
-        // Extract time from text (e.g., "16:34 Romford")
-        const timeMatch = link.text.match(/^(\d{2}:\d{2})/);
-        if (!timeMatch) continue;
-
-        const timeStr = timeMatch[1];
-        const [hours, minutes] = timeStr.split(':').map(Number);
-
-        // Get current time in London timezone
-        const now = new Date();
-        const londonTime = formatInTimeZone(now, 'Europe/London', 'HH:mm');
-        const [currentHours, currentMinutes] = londonTime.split(':').map(Number);
-
-        // Create race time in London timezone, treating the hours/minutes as London time
-        const today = new Date();
-        const raceDate = set(today, {
-          hours: hours - (today.getTimezoneOffset() - (-60)) / 60, // Convert London time to local time
-          minutes,
-          seconds: 0,
-          milliseconds: 0
-        });
-
-        // If race time is earlier than current time in London, it must be tomorrow
-        if (hours < currentHours || (hours === currentHours && minutes <= currentMinutes)) {
-          processedLinks.push({
-            ...link,
-            timestamp: addDays(raceDate, 1).toISOString()
-          });
-        } else {
-          processedLinks.push({
-            ...link,
-            timestamp: raceDate.toISOString()
-          });
-        }
-      };
+      const processedLinks: ProcessedRaceLink[] = processDatesToLocalTZ(raceLinks);
 
       // Save to JSON file
       const outputPath = path.join(__dirname, 'race-links.json');
@@ -244,31 +200,91 @@ test('collect race links continuously', async ({ browser }) => {
       await new Promise(resolve => setTimeout(resolve, 5 * 60 * 1000));
       
     } catch (error) {
-      console.error('Error occurred:', error);
-      
-      // Close the context and clean up
-      try {
-        // Close all race pages first
-        for (const raceName in openPages) {
-          try {
-            const pageInfo = openPages[raceName];
-            await pageInfo.page.close();
-          } catch (e) {
-            console.error(`Error closing race page ${raceName}:`, e);
-          }
-        }
-        await context.close();
-      } catch (e) {
-        console.error('Error during cleanup:', e);
-      }
-      
-      // Create new context and page
-      context = await browser.newContext();
-      mainPage = await context.newPage();
-      openPages = {};
-      
-      // Wait 10 seconds before retrying
-      await new Promise(resolve => setTimeout(resolve, 10000));
+      ({ openPages, context, mainPage } = await handleError(error, openPages, context, browser, mainPage));
     }
   }
 });
+
+async function handleError(error: any, openPages: Record<string, { page: Page; raceTime: Date; lastSaveTime: number; }>, context, browser, mainPage: Page) {
+  console.error('Error occurred:', error);
+
+  // Close the context and clean up
+  try {
+    // Close all race pages first
+    for (const raceName in openPages) {
+      try {
+        const pageInfo = openPages[raceName];
+        await pageInfo.page.close();
+      } catch (e) {
+        console.error(`Error closing race page ${raceName}:`, e);
+      }
+    }
+    await context.close();
+  } catch (e) {
+    console.error('Error during cleanup:', e);
+  }
+
+  // Create new context and page
+  context = await browser.newContext();
+  mainPage = await context.newPage();
+  openPages = {};
+
+  // Wait 10 seconds before retrying
+  await new Promise(resolve => setTimeout(resolve, 10000));
+  return { openPages, context, mainPage };
+}
+
+function processDatesToLocalTZ(raceLinks: RaceLink[]) {
+  const processedLinks: ProcessedRaceLink[] = [];
+  for (const link of raceLinks) {
+    if (!link.text || !link.href) continue;
+
+    // Extract time from text (e.g., "16:34 Romford")
+    const timeMatch = link.text.match(/^(\d{2}:\d{2})/);
+    if (!timeMatch) continue;
+
+    const timeStr = timeMatch[1];
+    const [hours, minutes] = timeStr.split(':').map(Number);
+
+    // Get current time in London timezone
+    const now = new Date();
+    const londonTime = formatInTimeZone(now, 'Europe/London', 'HH:mm');
+    const [currentHours, currentMinutes] = londonTime.split(':').map(Number);
+
+    // Create race time in London timezone, treating the hours/minutes as London time
+    const today = new Date();
+    const raceDate = set(today, {
+      hours: hours - (today.getTimezoneOffset() - (-60)) / 60, // Convert London time to local time
+      minutes,
+      seconds: 0,
+      milliseconds: 0
+    });
+
+    // If race time is earlier than current time in London, it must be tomorrow
+    if (hours < currentHours || (hours === currentHours && minutes <= currentMinutes)) {
+      processedLinks.push({
+        ...link,
+        timestamp: addDays(raceDate, 1).toISOString()
+      });
+    } else {
+      processedLinks.push({
+        ...link,
+        timestamp: raceDate.toISOString()
+      });
+    }
+  };
+  return processedLinks;
+}
+
+async function getRaces(mainPage: Page) {
+  return await mainPage.evaluate(() => {
+    const links = Array.from(document.querySelectorAll('a.race-link'));
+    console.log('Found race links:', links.length);
+    return links.map(link => {
+      const href = link.getAttribute('href') || '';
+      const text = link.textContent?.trim() || '';
+      console.log('Race link:', { href, text });
+      return { href, text };
+    });
+  }) as RaceLink[];
+}
