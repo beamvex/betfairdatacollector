@@ -1,10 +1,19 @@
-import { test as base, Page } from '@playwright/test';
+import { test as base, expect, Page } from '@playwright/test';
 import { chromium } from 'playwright-extra';
 import StealthPlugin from 'puppeteer-extra-plugin-stealth';
-import fs from 'fs';
-import path from 'path';
-import { toDate } from 'date-fns';
+import * as fs from 'fs';
+import * as path from 'path';
 import { formatInTimeZone } from 'date-fns-tz';
+import { set, addDays } from 'date-fns';
+
+interface RaceLink {
+  href: string;
+  text: string;
+}
+
+interface ProcessedRaceLink extends RaceLink {
+  timestamp: string;
+}
 
 // Helper function to save HTML content
 async function saveRaceHtml(page: Page, saveTime: Date, raceName: string) {
@@ -81,59 +90,93 @@ async function acceptCookieConsent(page) {
   }
 }
 
-test('collect race links continuously', async ({ page, context }) => {
-  while (true) { // Run forever
+test('collect race links continuously', async ({ browser }) => {
+  let context = await browser.newContext();
+  let mainPage = await context.newPage();
+  let openPages: Record<string, { page: Page, raceTime: Date, lastSaveTime: number }> = {};
+
+  while (true) {
     try {
-      console.log('Navigating to page');
-      await page.goto('https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339');
-      await acceptCookieConsent(page);
+      // Create a new context and page if needed
+      if (!context) {
+        context = await browser.newContext({
+          userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36'
+        });
+        mainPage = await context.newPage();
+      }
 
-      // Wait for race links to be available
-      await page.waitForSelector('a.race-link', { timeout: 30000 });
+      // Accept cookies if present
+      await mainPage.goto('https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339');
+      await acceptCookieConsent(mainPage);
 
-      // Collect all race links
-      const rawRaceLinks = await page.evaluate(() => {
+      // Navigate to the race listing page
+      await mainPage.goto('https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339');
+      await mainPage.waitForLoadState('networkidle');
+
+      // Get all race links and timestamps
+      interface RaceLink {
+        href: string;
+        text: string;
+      }
+
+      const raceLinks = await mainPage.evaluate(() => {
         const links = Array.from(document.querySelectorAll('a.race-link'));
-        return links.map(link => ({
-          href: link.getAttribute('href'),
-          text: link.textContent?.trim() || ''
-        }));
-      });
+        console.log('Found race links:', links.length);
+        return links.map(link => {
+          const href = link.getAttribute('href') || '';
+          const text = link.textContent?.trim() || '';
+          console.log('Race link:', { href, text });
+          return { href, text };
+        });
+      }) as RaceLink[];
 
-      // Process timestamps outside browser context
-      // Get current time in London
-      const now = new Date();
-      const londonTime = formatInTimeZone(now, 'Europe/London', 'yyyy-MM-dd');
-      const currentLondonTime = formatInTimeZone(now, 'Europe/London', 'HH:mm:ss');
-      const [currentHours, currentMinutes] = currentLondonTime.split(':').map(Number);
+      // Filter and process race links
+      const processedLinks: ProcessedRaceLink[] = [];
+      for (const link of raceLinks) {
+        if (!link.text || !link.href) continue;
 
-      const raceLinks = rawRaceLinks.map(link => {
-        const timeStr = link.text;
+        // Extract time from text (e.g., "16:34 Romford")
+        const timeMatch = link.text.match(/^(\d{2}:\d{2})/);
+        if (!timeMatch) continue;
+
+        const timeStr = timeMatch[1];
         const [hours, minutes] = timeStr.split(':').map(Number);
-        
-        // Create date string in London timezone
-        let dateStr = `${londonTime}T${timeStr.padStart(5, '0')}:00+01:00`;
-        let raceDate = new Date(dateStr);
-        
-        // If race time is earlier than current time, it must be tomorrow
+
+        // Get current time in London timezone
+        const now = new Date();
+        const londonTime = formatInTimeZone(now, 'Europe/London', 'HH:mm');
+        const [currentHours, currentMinutes] = londonTime.split(':').map(Number);
+
+        // Create race time in London timezone, treating the hours/minutes as London time
+        const today = new Date();
+        const raceDate = set(today, {
+          hours: hours - (today.getTimezoneOffset() - (-60)) / 60, // Convert London time to local time
+          minutes,
+          seconds: 0,
+          milliseconds: 0
+        });
+
+        // If race time is earlier than current time in London, it must be tomorrow
         if (hours < currentHours || (hours === currentHours && minutes <= currentMinutes)) {
-          raceDate = new Date(raceDate.getTime() + 24 * 60 * 60 * 1000);
+          processedLinks.push({
+            ...link,
+            timestamp: addDays(raceDate, 1).toISOString()
+          });
+        } else {
+          processedLinks.push({
+            ...link,
+            timestamp: raceDate.toISOString()
+          });
         }
-        
-        return {
-          ...link,
-          timestamp: raceDate.toISOString()
-        };
-      });
+      };
 
       // Save to JSON file
       const outputPath = path.join(__dirname, 'race-links.json');
-      fs.writeFileSync(outputPath, JSON.stringify(raceLinks, null, 2));
-      console.log(`Saved ${raceLinks.length} race links to ${outputPath}`);
+      fs.writeFileSync(outputPath, JSON.stringify(processedLinks, null, 2));
+      console.log(`Saved ${processedLinks.length} race links to ${outputPath}`);
 
-      // Process race links continuously
-      const openPages:Record<string, { page: Page, raceTime: Date, lastSaveTime: number }> = {}; // Track open pages
-      let upcomingRaces = [...raceLinks]; // Create a copy of race links to modify
+      // Update upcoming races
+      let upcomingRaces: ProcessedRaceLink[] = [...processedLinks]; // Create a copy of race links to modify
       
       while (true) {
         const currentTime = new Date();
@@ -161,38 +204,30 @@ test('collect race links continuously', async ({ page, context }) => {
           const timeUntilRace = raceTime.getTime() - currentTime.getTime();
           const timeAfterRace = currentTime.getTime() - raceTime.getTime();
           
-          //console.log(`Race ${raceLink.text} (${formatInTimeZone(raceTime, 'Europe/London', 'HH:mm:ss')}) - ${timeUntilRace / 1000} seconds until race`);
-          //console.log('openPages', Object.keys(openPages));
-          // Save HTML content every second for open races
-          if (openPages[raceLink.text]) {
+          // Open page 2 minutes before race if not already open
+          if (timeUntilRace <= 120000 && timeUntilRace > 0 && !(raceLink.text in openPages)) {
+            console.log(`Opening race at ${raceLink.text} (${formatInTimeZone(raceTime, 'Europe/London', 'HH:mm:ss')})`);
+            const newPage = await context.newPage();
+            await newPage.goto(`https://www.betfair.com/exchange/plus/${raceLink.href}`);
+            openPages[raceLink.text] = { page: newPage, raceTime, lastSaveTime: 0 };
+          }
+          
+          // Save HTML content every second for open races until 5 minutes after race start
+          if (raceLink.text in openPages && timeAfterRace < 300000) {
             const pageInfo = openPages[raceLink.text];
-            const timeSinceLastSave = Date.now() - pageInfo.lastSaveTime;
-            if (timeSinceLastSave >= 1000) { // Save every second
+            const now = Date.now();
+            if (now - pageInfo.lastSaveTime >= 1000) { // Save every second
               try {
                 await saveRaceHtml(pageInfo.page, new Date(), raceLink.text);
-                pageInfo.lastSaveTime = Date.now();
+                pageInfo.lastSaveTime = now;
               } catch (error) {
                 console.error(`Error saving HTML for race ${raceLink.text}:`, error);
               }
             }
           }
 
-          // Open page 2 minutes before race if not already open
-          if (timeUntilRace <= 120000 && timeUntilRace > 0 && !openPages[raceLink.text]) {
-            console.log(`Opening race at ${raceLink.text} (${raceTime.toISOString()})`);
-            const newPage = await context.newPage();
-            await newPage.goto(`https://www.betfair.com/exchange/plus/${raceLink.href}`);
-            // Save initial HTML content
-            await saveRaceHtml(newPage, new Date(), raceLink.text);
-            openPages[raceLink.text] =  { 
-              page: newPage, 
-              raceTime,
-              lastSaveTime: Date.now() 
-            };
-           }
-          
           // Close page 5 minutes after race
-          if (timeAfterRace >= 300000 && openPages[raceLink.text]) {
+          if (timeAfterRace >= 300000 && raceLink.text in openPages) {
             console.log(`Closing race at ${raceLink.text}`);
             const pageInfo = openPages[raceLink.text];
             await pageInfo.page.close();
@@ -201,20 +236,39 @@ test('collect race links continuously', async ({ page, context }) => {
         }
 
         // Wait 1 second before next check
-        await page.waitForTimeout(1000);
+        await mainPage.waitForTimeout(1000);
       }
 
-      // Wait 5 minutes before checking for new races 
-      console.log('Waiting 5 minutes before checking for new races...');
-      await page.waitForTimeout(5 * 60 * 1000);
+      // Refresh race list every 5 minutes
+      console.log('Refreshing race list in 5 minutes...');
+      await new Promise(resolve => setTimeout(resolve, 5 * 60 * 1000));
       
     } catch (error) {
       console.error('Error occurred:', error);
-      // Wait 1 minute before retrying on error
-      await page.waitForTimeout(60 * 1000);
+      
+      // Close the context and clean up
+      try {
+        // Close all race pages first
+        for (const raceName in openPages) {
+          try {
+            const pageInfo = openPages[raceName];
+            await pageInfo.page.close();
+          } catch (e) {
+            console.error(`Error closing race page ${raceName}:`, e);
+          }
+        }
+        await context.close();
+      } catch (e) {
+        console.error('Error during cleanup:', e);
+      }
+      
+      // Create new context and page
+      context = await browser.newContext();
+      mainPage = await context.newPage();
+      openPages = {};
+      
+      // Wait 10 seconds before retrying
+      await new Promise(resolve => setTimeout(resolve, 10000));
     }
   }
 });
-
-
- 
