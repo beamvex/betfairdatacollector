@@ -7,21 +7,25 @@ import { toDate } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
 
 // Helper function to save HTML content
-async function saveRaceHtml(page: Page, raceTime: Date) {
+async function saveRaceHtml(page: Page, saveTime: Date, raceName: string) {
   const html = await page.content();
-  const year = raceTime.getFullYear();
-  const month = String(raceTime.getMonth() + 1).padStart(2, '0');
-  const day = String(raceTime.getDate()).padStart(2, '0');
-  const hour = String(raceTime.getHours()).padStart(2, '0');
-  const minute = String(raceTime.getMinutes()).padStart(2, '0');
-  const timestamp = raceTime.getTime();
+  const year = saveTime.getFullYear();
+  const month = String(saveTime.getMonth() + 1).padStart(2, '0');
+  const day = String(saveTime.getDate()).padStart(2, '0');
+  const hour = String(saveTime.getHours()).padStart(2, '0');
+  const minute = String(saveTime.getMinutes()).padStart(2, '0');
+  const second = String(saveTime.getSeconds()).padStart(2, '0');
+  const ms = String(saveTime.getMilliseconds()).padStart(3, '0');
 
-  const dirPath = path.join(__dirname, 'race-data', String(year), month, day, hour, minute);
-  await fs.promises.mkdir(dirPath, { recursive: true });
+  // Create base directory for the race
+  const raceDir = path.join(__dirname, 'race-data', String(year), month, day, raceName.replace(/[^a-z0-9]/gi, '_'));
+  await fs.promises.mkdir(raceDir, { recursive: true });
 
-  const filePath = path.join(dirPath, `${timestamp}.html`);
+  // Save with timestamp as filename
+  const timestamp = `${hour}${minute}${second}_${ms}`;
+  const filePath = path.join(raceDir, `${timestamp}.html`);
   await fs.promises.writeFile(filePath, html);
-  console.log(`Saved race HTML to ${filePath}`);
+  console.log(`Saved ${raceName} HTML to ${filePath}`);
 }
 
 // Extend the test fixture to include cookie handling
@@ -157,13 +161,17 @@ test('collect race links continuously', async ({ page, context }) => {
           const timeUntilRace = raceTime.getTime() - currentTime.getTime();
           const timeAfterRace = currentTime.getTime() - raceTime.getTime();
           
-          // Save HTML content every minute for open races
+          // Save HTML content every second for open races
           if (openPages.has(raceLink.text)) {
             const pageInfo = openPages.get(raceLink.text)!;
             const timeSinceLastSave = Date.now() - pageInfo.lastSaveTime;
-            if (timeSinceLastSave >= 60000) { // Save every minute
-              await saveRaceHtml(pageInfo.page, pageInfo.raceTime);
-              pageInfo.lastSaveTime = Date.now();
+            if (timeSinceLastSave >= 1000) { // Save every second
+              try {
+                await saveRaceHtml(pageInfo.page, new Date(), raceLink.text);
+                pageInfo.lastSaveTime = Date.now();
+              } catch (error) {
+                console.error(`Error saving HTML for race ${raceLink.text}:`, error);
+              }
             }
           }
 
@@ -173,13 +181,13 @@ test('collect race links continuously', async ({ page, context }) => {
             const newPage = await context.newPage();
             await newPage.goto(`https://www.betfair.com/exchange/plus/${raceLink.href}`);
             // Save initial HTML content
-            await saveRaceHtml(newPage, raceTime);
+            await saveRaceHtml(newPage, new Date(), raceLink.text);
             openPages.set(raceLink.text, { 
               page: newPage, 
               raceTime,
               lastSaveTime: Date.now() 
             });
-          }
+           }
           
           // Close page 5 minutes after race
           if (timeAfterRace >= 300000 && openPages.has(raceLink.text)) {
