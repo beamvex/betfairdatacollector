@@ -1,0 +1,42 @@
+import { Page, BrowserContext } from '@playwright/test';
+import { ProcessedRaceLink } from './types';
+import { formatInTimeZone } from 'date-fns-tz';
+import { processRace } from './processRace';
+
+export async function updateUpcomingRaces(
+  upcomingRaces: ProcessedRaceLink[], 
+  openPages: Record<string, { page: Page; raceTime: Date; lastSaveTime: number; }>, 
+  context: BrowserContext, 
+  mainPage: Page
+) {
+  while (true) {
+    const currentTime = new Date();
+
+    // Remove past races and sort remaining ones
+    upcomingRaces = upcomingRaces.filter(race => {
+      const raceTime = new Date(race.timestamp);
+      const fiveMinutesAgo = new Date(currentTime.getTime() - 5 * 60 * 1000);
+      return raceTime.getTime() > fiveMinutesAgo.getTime();
+    }).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+
+    // Find the next upcoming race (will be the first one after filtering and sorting)
+    const nextRace = upcomingRaces[0];
+
+    // Calculate seconds until next race
+    const secondsUntilNext = nextRace ?
+      Math.floor((new Date(nextRace.timestamp).getTime() - currentTime.getTime()) / 1000) :
+      0;
+
+    console.log(`Current time: ${formatInTimeZone(currentTime, 'Europe/London', 'HH:mm:ss')} (London) | ${nextRace ?
+      `Next race at ${nextRace.text} (${formatInTimeZone(new Date(nextRace.timestamp), 'Europe/London', 'HH:mm:ss')}) - ${secondsUntilNext} seconds remaining` :
+      'No upcoming races'}`);
+
+    for (const raceLink of upcomingRaces) {
+      await processRace(raceLink, currentTime, openPages, context);
+    }
+
+    // Wait 1 second before next check
+    await mainPage.waitForTimeout(1000);
+  }
+  return upcomingRaces;
+}
