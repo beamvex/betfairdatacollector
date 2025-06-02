@@ -7,6 +7,13 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { set, addDays } from 'date-fns';
 
 import { RaceLink, ProcessedRaceLink } from './types';
+import { saveRaceHtml } from './savehtml';
+import { setup, acceptCookieConsent } from './setup';
+import { updateUpcomingRaces } from './updateUpcomingRaces';
+import { processRace } from './processRace';
+import { handleError } from './handleerrors';
+import { processDatesToLocalTZ } from './processDatesToLocalTZ';
+import { getRaces } from './getraces';
 
 const test = base.extend({
   context: async ({ browser }, use) => {
@@ -30,7 +37,6 @@ const test = base.extend({
     await use(page);
   },
 });
-
 
 test('collect race links continuously', async ({ browser }) => {
   let context = await browser.newContext();
@@ -80,57 +86,3 @@ test('collect race links continuously', async ({ browser }) => {
     }
   }
 });
-
-import { saveRaceHtml } from './savehtml';
-
-// Extend the test fixture to include cookie handling
-// Add stealth plugin
-import { setup, acceptCookieConsent } from './setup';
-
-import { updateUpcomingRaces } from './updateUpcomingRaces';
-
-import { processRace } from './processRace';
-
-async function handleError(error: any, openPages: Record<string, { page: Page; raceTime: Date; lastSaveTime: number; }>, context, browser, mainPage: Page) {
-  console.error('Error occurred:', error);
-
-  // Close the context and clean up
-  try {
-    // Close all race pages first
-    for (const raceName in openPages) {
-      try {
-        const pageInfo = openPages[raceName];
-        await pageInfo.page.close();
-      } catch (e) {
-        console.error(`Error closing race page ${raceName}:`, e);
-      }
-    }
-    await context.close();
-  } catch (e) {
-    console.error('Error during cleanup:', e);
-  }
-
-  // Create new context and page
-  context = await browser.newContext();
-  mainPage = await context.newPage();
-  openPages = {};
-
-  // Wait 10 seconds before retrying
-  await new Promise(resolve => setTimeout(resolve, 10000));
-  return { openPages, context, mainPage };
-}
-
-import { processDatesToLocalTZ } from './processDatesToLocalTZ';
-
-async function getRaces(mainPage: Page) {
-  return await mainPage.evaluate(() => {
-    const links = Array.from(document.querySelectorAll('a.race-link'));
-    console.log('Found race links:', links.length);
-    return links.map(link => {
-      const href = link.getAttribute('href') || '';
-      const text = link.textContent?.trim() || '';
-      console.log('Race link:', { href, text });
-      return { href, text };
-    });
-  }) as RaceLink[];
-}
