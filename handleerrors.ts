@@ -32,5 +32,5 @@ export async function handleError(
 
   // Wait 10 seconds before retrying
   await new Promise(resolve => setTimeout(resolve, 10000));
-  return { openPages, context, mainPage };
+  return { openPages, context, mainPage, browser };
 }

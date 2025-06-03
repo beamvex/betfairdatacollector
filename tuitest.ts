@@ -23,14 +23,14 @@ chromium.use(StealthPlugin());
 
 async function setupBrowser(): Promise<{ browser: Browser, context: BrowserContext, mainPage: Page }> {
   console.log('Launching browser...');
-  const browser = await chromium.launch({ headless: false }); // Set headless: true for production/CI
+  const browser = await chromium.launch({ headless: true }); // Set headless: true for production/CI
   console.log('Creating new browser context...');
   const context = await browser.newContext({
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36'
   });
 
   // Load cookies if they exist
-  const cookiesFilePath = path.join(__dirname, 'tests', 'cookies.json');
+  const cookiesFilePath = path.join(__dirname, 'cookies.json');
   try {
     if (fs.existsSync(cookiesFilePath)) {
       const cookies = JSON.parse(fs.readFileSync(cookiesFilePath, 'utf8'));
@@ -112,6 +112,8 @@ async function main() {
 
         console.log('Navigating to race listing page...');
         await mainPage.goto('https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339', { waitUntil: 'networkidle', timeout: 60000 });
+        
+        
         await acceptCookieConsent(mainPage); // Ensure cookies are handled on the target page
         console.log('Successfully navigated to race listing page.');
 
