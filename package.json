@@ -9,9 +9,11 @@
   "description": "",
   "devDependencies": {
     "@playwright/test": "^1.52.0",
+    "@types/ansi-escape-sequences": "^4.0.4",
     "@types/node": "^22.15.21"
   },
   "dependencies": {
+    "ansi-escape-sequences": "^6.2.4",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
     "playwright-extra": "^4.3.6",
