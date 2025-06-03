@@ -10,14 +10,14 @@ import * as path from 'path';
 
 // Assuming tuitest.ts is in /home/robertf/develop/datacollector/
 // and the other modules are in /home/robertf/develop/datacollector/tests/
-import { RaceLink, ProcessedRaceLink } from './tests/types';
+import { RaceLink, ProcessedRaceLink } from './types';
 // import { saveRaceHtml } from './tests/savehtml'; // Not used in the main loop of example.spec.ts
 // setup from the original test is replaced by setupBrowser.
-import { updateUpcomingRaces } from './tests/updateUpcomingRaces';
+import { updateUpcomingRaces } from './updateUpcomingRaces';
 // import { processRace } from './tests/processRace'; // Not directly called in the main loop of example.spec.ts, but by updateUpcomingRaces
-import { handleError as originalHandleError } from './tests/handleerrors';
-import { processDatesToLocalTZ } from './tests/processDatesToLocalTZ';
-import { getRaces } from './tests/getraces';
+import { handleError as originalHandleError } from './handleerrors';
+import { processDatesToLocalTZ } from './processDatesToLocalTZ';
+import { getRaces } from './getraces';
 
 chromium.use(StealthPlugin());
 
