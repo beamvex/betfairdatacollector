@@ -4,4 +4,6 @@ npm i
 
 npx -y playwright install
 
-npx playwright test
+npm i -g ts-node
+
+ts-node tuitest.ts
