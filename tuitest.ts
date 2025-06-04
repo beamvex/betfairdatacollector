@@ -19,6 +19,7 @@ import { handleError as originalHandleError } from "./handleerrors";
 import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { getRaces } from "./getraces";
 import { runCycle, MainLoopHandles } from "./mainLoop";
+import { startApiServer, updateApiState } from "./apiServer";
 
 chromium.use(StealthPlugin());
 
@@ -94,6 +95,8 @@ async function acceptCookieConsent(page: Page) {
 }
 
 async function main() {
+  // Start the API server
+  await startApiServer();
   let browser: Browser | null = null;
   let context: BrowserContext | null = null;
   let mainPage: Page | null = null;
@@ -116,6 +119,9 @@ async function main() {
         context = updatedHandles.context;
         mainPage = updatedHandles.mainPage;
         openPages = updatedHandles.openPages;
+        
+        // Update API state after each cycle
+        updateApiState({ browser, context, mainPage, openPages });
       } catch (errorLoop) {
         console.error("Error in main loop:", errorLoop);
         if (browser && context && mainPage) {

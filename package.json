@@ -13,9 +13,11 @@
     "@types/node": "^22.15.21"
   },
   "dependencies": {
+    "@types/express": "^5.0.2",
     "ansi-escape-sequences": "^6.2.4",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
+    "express": "^5.1.0",
     "playwright-extra": "^4.3.6",
     "prettier": "^3.5.3",
     "puppeteer-extra-plugin-stealth": "^2.11.2"
