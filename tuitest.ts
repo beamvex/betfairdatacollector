@@ -141,7 +141,7 @@ async function main() {
           processDatesToLocalTZ(raceLinks);
         console.log(`Processed ${processedLinks.length} race links.`);
 
-        const outputPath = path.join(__dirname, "tests", "race-links.json");
+        const outputPath = path.join(__dirname, "race-links.json");
         fs.writeFileSync(outputPath, JSON.stringify(processedLinks, null, 2));
         console.log(
           `Saved ${processedLinks.length} race links to ${outputPath}`
