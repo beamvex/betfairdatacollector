@@ -113,7 +113,7 @@ async function main() {
 
     while (true) {
       try {
-        let handles: MainLoopHandles = { browser, context, mainPage, openPages };
+        let handles: MainLoopHandles = { browser, context, mainPage, openPages, upcomingRaces: [] };
         const updatedHandles = await runCycle(handles, setupBrowser, acceptCookieConsent);
         browser = updatedHandles.browser;
         context = updatedHandles.context;
@@ -121,7 +121,7 @@ async function main() {
         openPages = updatedHandles.openPages;
         
         // Update API state after each cycle
-        updateApiState({ browser, context, mainPage, openPages });
+        updateApiState({ browser, context, mainPage, openPages, upcomingRaces: updatedHandles.upcomingRaces });
       } catch (errorLoop) {
         console.error("Error in main loop:", errorLoop);
         if (browser && context && mainPage) {

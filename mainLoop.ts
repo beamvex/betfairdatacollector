@@ -14,6 +14,7 @@ export interface MainLoopHandles {
     string,
     { page: Page; raceTime: Date; lastSaveTime: number }
   >;
+  upcomingRaces: ProcessedRaceLink[];
 }
 
 export async function runCycle(
@@ -90,5 +91,5 @@ export async function runCycle(
   console.log("Cycle complete. Refreshing race list in 5 minutes...");
   await new Promise((resolve) => setTimeout(resolve, 5 * 60 * 1000));
 
-  return { browser, context, mainPage, openPages };
+  return { browser, context, mainPage, openPages, upcomingRaces };
 }

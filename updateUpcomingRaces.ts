@@ -56,7 +56,7 @@ export async function updateUpcomingRaces(
     await mainPage.waitForTimeout(1000);
 
     // Update API state after each cycle
-    updateApiState({ browser, context, mainPage, openPages });
+    updateApiState({ browser, context, mainPage, openPages, upcomingRaces });
   }
   return upcomingRaces;
 }

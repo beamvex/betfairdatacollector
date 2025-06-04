@@ -1,5 +1,6 @@
 import express, { Request, Response, RequestHandler } from 'express';
 import { MainLoopHandles } from './mainLoop';
+import { ProcessedRaceLink } from './types';
 
 const app = express();
 const port = 3000;
@@ -20,6 +21,7 @@ interface SanitizedState {
   contextValid: boolean;
   mainPageValid: boolean;
   openPages: SanitizedPage[];
+  upcomingRaces: ProcessedRaceLink[];
 }
 
 // Endpoint to get current state
@@ -39,7 +41,8 @@ const getState: RequestHandler = (_req, res) => {
       raceTime: value.raceTime,
       lastSaveTime: value.lastSaveTime,
       pageValid: !value.page.isClosed()
-    }))
+    })),
+    upcomingRaces: currentState.upcomingRaces
   };
 
   res.json(sanitizedState);
