@@ -17,6 +17,7 @@
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
     "playwright-extra": "^4.3.6",
+    "prettier": "^3.5.3",
     "puppeteer-extra-plugin-stealth": "^2.11.2"
   }
 }
