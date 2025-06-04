@@ -78,7 +78,13 @@ export async function runCycle(
   let upcomingRaces: ProcessedRaceLink[] = [...processedLinks];
 
   console.log("Updating upcoming races...");
-  await updateUpcomingRaces(upcomingRaces, openPages, context, mainPage);
+  await updateUpcomingRaces(
+    upcomingRaces,
+    openPages,
+    context,
+    mainPage,
+    browser
+  );
   console.log("Finished updating upcoming races for this cycle.");
 
   console.log("Cycle complete. Refreshing race list in 5 minutes...");
