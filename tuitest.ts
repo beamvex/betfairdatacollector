@@ -18,6 +18,7 @@ import { updateUpcomingRaces } from "./updateUpcomingRaces";
 import { handleError as originalHandleError } from "./handleerrors";
 import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { getRaces } from "./getraces";
+import { runCycle, MainLoopHandles } from "./mainLoop";
 
 chromium.use(StealthPlugin());
 
@@ -109,54 +110,12 @@ async function main() {
 
     while (true) {
       try {
-        if (!browser || !context || !mainPage || mainPage.isClosed()) {
-          console.log(
-            "Browser, context, or mainPage is invalid/closed, re-initializing..."
-          );
-          if (browser && browser.isConnected()) {
-            await browser
-              .close()
-              .catch((e) => console.error("Error closing old browser:", e));
-          }
-          const newSetupResult = await setupBrowser();
-          browser = newSetupResult.browser;
-          context = newSetupResult.context;
-          mainPage = newSetupResult.mainPage;
-          openPages = {}; // Reset open pages
-          console.log("Re-initialization complete.");
-        }
-
-        console.log("Navigating to race listing page...");
-        await mainPage.goto(
-          "https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339"
-        );
-
-        await acceptCookieConsent(mainPage); // Ensure cookies are handled on the target page
-        console.log("Successfully navigated to race listing page.");
-
-        const raceLinks = await getRaces(mainPage);
-        console.log(`Found ${raceLinks.length} raw race links.`);
-
-        const processedLinks: ProcessedRaceLink[] =
-          processDatesToLocalTZ(raceLinks);
-        console.log(`Processed ${processedLinks.length} race links.`);
-
-        const outputPath = path.join(__dirname, "race-links.json");
-        fs.writeFileSync(outputPath, JSON.stringify(processedLinks, null, 2));
-        console.log(
-          `Saved ${processedLinks.length} race links to ${outputPath}`
-        );
-
-        let upcomingRaces: ProcessedRaceLink[] = [...processedLinks];
-
-        console.log("Updating upcoming races...");
-        // Pass the browser instance to updateUpcomingRaces if it needs to open new contexts/pages
-        // and ensure it's correctly typed in updateUpcomingRaces.ts
-        await updateUpcomingRaces(upcomingRaces, openPages, context, mainPage);
-        console.log("Finished updating upcoming races for this cycle.");
-
-        console.log("Cycle complete. Refreshing race list in 5 minutes...");
-        await new Promise((resolve) => setTimeout(resolve, 5 * 60 * 1000));
+        let handles: MainLoopHandles = { browser, context, mainPage, openPages };
+        const updatedHandles = await runCycle(handles, setupBrowser, acceptCookieConsent);
+        browser = updatedHandles.browser;
+        context = updatedHandles.context;
+        mainPage = updatedHandles.mainPage;
+        openPages = updatedHandles.openPages;
       } catch (errorLoop) {
         console.error("Error in main loop:", errorLoop);
         if (browser && context && mainPage) {
