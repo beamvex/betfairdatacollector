@@ -1,5 +1,5 @@
 import { RaceLink, ProcessedRaceLink } from './types';
-import { formatInTimeZone } from 'date-fns-tz';
+import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 import { set, addDays } from 'date-fns';
 
 export function processDatesToLocalTZ(raceLinks: RaceLink[]) {
@@ -14,30 +14,39 @@ export function processDatesToLocalTZ(raceLinks: RaceLink[]) {
     const timeStr = timeMatch[1];
     const [hours, minutes] = timeStr.split(':').map(Number);
 
-    // Get current time in London timezone
-    const now = new Date();
-    const londonTime = formatInTimeZone(now, 'Europe/London', 'HH:mm');
-    const [currentHours, currentMinutes] = londonTime.split(':').map(Number);
+    // Validate hours and minutes
+    if (
+      isNaN(hours) || isNaN(minutes) ||
+      hours < 0 || hours > 23 ||
+      minutes < 0 || minutes > 59
+    ) {
+      continue;
+    }
 
-    // Create race time in London timezone, treating the hours/minutes as London time
-    const today = new Date();
-    const raceDate = set(today, {
-      hours: hours - (today.getTimezoneOffset() - (-60)) / 60, // Convert London time to local time
+    // Get current UTC time and convert to London time
+    const now = new Date();
+    const timeZone = 'Europe/London';
+    const nowLondon = toZonedTime(now, timeZone);
+
+    // Create race time in London timezone for today
+    const raceLondon = set(nowLondon, {
+      hours,
       minutes,
       seconds: 0,
       milliseconds: 0
     });
 
-    // If race time is earlier than current time in London, it must be tomorrow
-    if (hours < currentHours || (hours === currentHours && minutes <= currentMinutes)) {
+    // If race time is less than or equal to now, it must be tomorrow
+    if (raceLondon <= nowLondon) {
+      const tomorrowLondon = addDays(raceLondon, 1);
       processedLinks.push({
         ...link,
-        timestamp: addDays(raceDate, 1).toISOString()
+        timestamp: tomorrowLondon.toISOString()
       });
     } else {
       processedLinks.push({
         ...link,
-        timestamp: raceDate.toISOString()
+        timestamp: raceLondon.toISOString()
       });
     }
   };

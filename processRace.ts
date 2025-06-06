@@ -35,11 +35,5 @@ export async function processRace(
     }
   }
 
-  // Close page 5 minutes after race
-  if (timeAfterRace >= 300000 && raceLink.text in openPages) {
-    console.log(`Closing race at ${raceLink.text}`);
-    const pageInfo = openPages[raceLink.text];
-    await pageInfo.page.close();
-    delete openPages[raceLink.text];
-  }
+  
 }

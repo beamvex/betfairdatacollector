@@ -52,6 +52,15 @@ export async function updateUpcomingRaces(
       await processRace(raceLink, currentTime, openPages, context);
     }
 
+    // Close pages 5 minutes after their race time
+    for (const [raceText, pageInfo] of Object.entries(openPages)) {
+      if (currentTime.getTime() - pageInfo.raceTime.getTime() >= 300000) {
+        console.log(`Closing race at ${raceText}`);
+        await pageInfo.page.close();
+        delete openPages[raceText];
+      }
+    }
+
     // Wait 1 second before next check
     await mainPage.waitForTimeout(1000);
 
