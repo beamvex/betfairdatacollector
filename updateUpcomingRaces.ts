@@ -3,6 +3,7 @@ import { ProcessedRaceLink } from "./types";
 import { formatInTimeZone } from "date-fns-tz";
 import { updateApiState } from "./apiServer";
 import { processRace } from "./processRace";
+import { banner } from "./tuitools";
 
 export async function updateUpcomingRaces(
   upcomingRaces: ProcessedRaceLink[],
@@ -40,8 +41,25 @@ export async function updateUpcomingRaces(
         )
       : 0;
 
+    banner();
+
+    // Display the first 5 upcoming races
+    if (upcomingRaces.length > 0) {
+      console.log("Upcoming races:");
+      upcomingRaces.slice(0, 5).forEach((race, idx) => {
+        const raceTime = new Date(race.timestamp);
+        const timeStr = formatInTimeZone(raceTime, "Europe/London", "HH:mm:ss");
+        const secs = Math.floor((raceTime.getTime() - currentTime.getTime()) / 1000);
+        console.log(
+          `${String(idx + 1).padStart(2)}. ${timeStr} | ${race.text.padEnd(25)} | ${secs} seconds`
+        );
+      });
+    } else {
+      console.log("No upcoming races");
+    }
+
     console.log(
-      `Current time: ${formatInTimeZone(currentTime, "Europe/London", "HH:mm:ss")} (London) | ${
+      `${
         nextRace
           ? `Next race at ${nextRace.text} (${formatInTimeZone(new Date(nextRace.timestamp), "Europe/London", "HH:mm:ss")}) - ${secondsUntilNext} seconds remaining`
           : "No upcoming races"

@@ -20,6 +20,7 @@ import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { getRaces } from "./getraces";
 import { runCycle, MainLoopHandles } from "./mainLoop";
 import { startApiServer, updateApiState } from "./apiServer";
+import { banner } from "./tuitools";
 
 chromium.use(StealthPlugin());
 
@@ -113,15 +114,32 @@ async function main() {
 
     while (true) {
       try {
-        let handles: MainLoopHandles = { browser, context, mainPage, openPages, upcomingRaces: [] };
-        const updatedHandles = await runCycle(handles, setupBrowser, acceptCookieConsent);
+        banner();
+        let handles: MainLoopHandles = {
+          browser,
+          context,
+          mainPage,
+          openPages,
+          upcomingRaces: [],
+        };
+        const updatedHandles = await runCycle(
+          handles,
+          setupBrowser,
+          acceptCookieConsent
+        );
         browser = updatedHandles.browser;
         context = updatedHandles.context;
         mainPage = updatedHandles.mainPage;
         openPages = updatedHandles.openPages;
-        
+
         // Update API state after each cycle
-        updateApiState({ browser, context, mainPage, openPages, upcomingRaces: updatedHandles.upcomingRaces });
+        updateApiState({
+          browser,
+          context,
+          mainPage,
+          openPages,
+          upcomingRaces: updatedHandles.upcomingRaces,
+        });
       } catch (errorLoop) {
         console.error("Error in main loop:", errorLoop);
         if (browser && context && mainPage) {
