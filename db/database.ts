@@ -24,6 +24,28 @@ export interface Race {
   race_type: string;
 }
 
+export async function saveProcessedRaceLinks(links: any[]): Promise<void> {
+  // First, clear any existing races that haven't started yet
+  const clearFutureRaces = `
+    DELETE FROM races 
+    WHERE race_date >= CURRENT_DATE 
+    AND (race_date > CURRENT_DATE OR (race_date = CURRENT_DATE AND race_time > CURRENT_TIME))
+  `;
+  await pool.query(clearFutureRaces);
+
+  // Insert new races
+  for (const link of links) {
+    const race: Race = {
+      venue: 'betfair',
+      race_date: new Date(link.timestamp),
+      race_time: new Date(link.timestamp).toTimeString().split(' ')[0],
+      race_name: link.text,
+      race_type: 'greyhound'
+    };
+    await insertRace(race);
+  }
+}
+
 export interface RaceData {
   race_id: number;
   raw_data: string;

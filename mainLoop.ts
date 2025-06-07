@@ -1,7 +1,6 @@
 import { Browser, BrowserContext, Page } from "playwright";
-import * as fs from "fs";
-import * as path from "path";
-import { ProcessedRaceLink, RaceLink } from "./types"; // Assuming RaceLink might be used by getRaces indirectly
+import { ProcessedRaceLink, RaceLink } from "./types";
+import { saveProcessedRaceLinks } from "./db/database";
 import { getRaces } from "./getraces";
 import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { updateUpcomingRaces } from "./updateUpcomingRaces";
@@ -71,10 +70,9 @@ export async function runCycle(
   const processedLinks: ProcessedRaceLink[] = processDatesToLocalTZ(raceLinks);
   console.log(`Processed ${processedLinks.length} race links.`);
 
-  // __dirname will be the directory of the compiled mainLoop.js file
-  const outputPath = path.join(__dirname, "race-links.json");
-  fs.writeFileSync(outputPath, JSON.stringify(processedLinks, null, 2));
-  console.log(`Saved ${processedLinks.length} race links to ${outputPath}`);
+  // Save processed links to database
+  await saveProcessedRaceLinks(processedLinks);
+  console.log(`Saved ${processedLinks.length} race links to database`);
 
   let upcomingRaces: ProcessedRaceLink[] = [...processedLinks];
 
