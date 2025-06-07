@@ -1,24 +1,42 @@
 import { Page } from '@playwright/test';
-import * as fs from 'fs';
-import * as path from 'path';
+import { insertRace, insertRaceData, findRace } from './db/database';
 
 export async function saveRaceHtml(page: Page, saveTime: Date, raceName: string) {
   const html = await page.content();
-  const year = saveTime.getFullYear();
-  const month = String(saveTime.getMonth() + 1).padStart(2, '0');
-  const day = String(saveTime.getDate()).padStart(2, '0');
-  const hour = String(saveTime.getHours()).padStart(2, '0');
-  const minute = String(saveTime.getMinutes()).padStart(2, '0');
-  const second = String(saveTime.getSeconds()).padStart(2, '0');
-  const ms = String(saveTime.getMilliseconds()).padStart(3, '0');
-
-  // Create base directory for the race
-  const raceDir = path.join(__dirname, 'race-data', String(year), month, day, raceName.replace(/[^a-z0-9]/gi, '_'));
-  await fs.promises.mkdir(raceDir, { recursive: true });
-
-  // Save with timestamp as filename
-  const timestamp = `${hour}${minute}${second}_${ms}`;
-  const filePath = path.join(raceDir, `${timestamp}.html`);
-  await fs.promises.writeFile(filePath, html);
-  console.log(`Saved ${raceName} HTML to ${filePath}`);
+  
+  // Extract venue and race type from raceName
+  // Example format: "14:30 Newmarket - 7f Handicap"
+  const match = raceName.match(/\d{2}:\d{2}\s+([^-]+)\s*-\s*(.+)/);
+  if (!match) {
+    console.error(`Unable to parse race name: ${raceName}`);
+    return;
+  }
+  
+  const [, venue, raceType] = match;
+  const raceTime = `${String(saveTime.getHours()).padStart(2, '0')}:${String(saveTime.getMinutes()).padStart(2, '0')}`;
+  
+  // Check if race exists
+  const existingRaceId = await findRace(venue.trim(), saveTime, raceTime);
+  
+  let raceId: number;
+  if (!existingRaceId) {
+    // Insert new race
+    raceId = await insertRace({
+      venue: venue.trim(),
+      race_date: saveTime,
+      race_time: raceTime,
+      race_name: raceName,
+      race_type: raceType.trim()
+    });
+  } else {
+    raceId = existingRaceId;
+  }
+  
+  // Save race data
+  await insertRaceData({
+    race_id: raceId,
+    raw_data: html
+  });
+  
+  console.log(`Saved ${raceName} data to PostgreSQL (Race ID: ${raceId})`);
 }

@@ -12,6 +12,7 @@
     "@types/ansi-escape-sequences": "^4.0.4",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.15.21",
+    "@types/pg": "^8.15.4",
     "jest": "^29.7.0",
     "jest-date-mock": "^1.0.10",
     "ts-jest": "^29.3.4"
@@ -21,7 +22,9 @@
     "ansi-escape-sequences": "^6.2.4",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
+    "dotenv": "^16.5.0",
     "express": "^5.1.0",
+    "pg": "^8.16.0",
     "playwright-extra": "^4.3.6",
     "prettier": "^3.5.3",
     "puppeteer-extra-plugin-stealth": "^2.11.2"
