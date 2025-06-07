@@ -25,22 +25,16 @@ export interface Race {
 }
 
 export async function saveProcessedRaceLinks(links: any[]): Promise<void> {
-  // First, clear any existing races that haven't started yet
-  const clearFutureRaces = `
-    DELETE FROM races 
-    WHERE race_date >= CURRENT_DATE 
-    AND (race_date > CURRENT_DATE OR (race_date = CURRENT_DATE AND race_time > CURRENT_TIME))
-  `;
-  await pool.query(clearFutureRaces);
-
-  // Insert new races
+  console.log(dbconfig);
+  
+  // Insert or update races
   for (const link of links) {
     const race: Race = {
-      venue: 'betfair',
+      venue: "betfair",
       race_date: new Date(link.timestamp),
-      race_time: new Date(link.timestamp).toTimeString().split(' ')[0],
+      race_time: new Date(link.timestamp).toTimeString().split(" ")[0],
       race_name: link.text,
-      race_type: 'greyhound'
+      race_type: "greyhound",
     };
     await insertRace(race);
   }
@@ -55,6 +49,10 @@ export async function insertRace(race: Race): Promise<number> {
   const query = `
         INSERT INTO races (venue, race_date, race_time, race_name, race_type)
         VALUES ($1, $2, $3, $4, $5)
+        ON CONFLICT (venue, race_date, race_time)
+        DO UPDATE SET
+          race_name = EXCLUDED.race_name,
+          race_type = EXCLUDED.race_type
         RETURNING race_id
     `;
   const values = [

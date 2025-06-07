@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS races (
     race_name VARCHAR(200),
     race_type VARCHAR(50),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(venue, race_date, race_time)
 );
 
 -- Create race_data table
