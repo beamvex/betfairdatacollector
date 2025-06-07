@@ -21,7 +21,10 @@ export async function updateUpcomingRaces(
     // Remove past races and sort remaining ones
     let nextRace;
     let secondsUntilNext;
-    ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(upcomingRaces, currentTime));
+    ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(
+      upcomingRaces,
+      currentTime
+    ));
 
     banner();
 
@@ -32,15 +35,11 @@ export async function updateUpcomingRaces(
         const raceTime = new Date(race.timestamp);
 
         const timeStr = formatInTimeZone(raceTime, "Europe/London", "HH:mm:ss");
-        const secs = Math.floor((raceTime.getTime() - currentTime.getTime()) / 1000);
+        const secs = Math.floor(
+          (raceTime.getTime() - currentTime.getTime()) / 1000
+        );
         console.log(
-          `${race.timestamp}
-          ${raceTime} 
-          ${currentTime}
-          ${raceTime.getTime()}
-          ${currentTime.getTime()}
-          ${raceTime.getTime() - currentTime.getTime()}
-          ${String(idx + 1).padStart(2)}. ${timeStr} | ${race.text.padEnd(25)} | ${secs} seconds`
+          `${String(idx + 1).padStart(2)}. ${timeStr} | ${race.text.padEnd(25)} | ${secs} seconds`
         );
       });
     } else {
@@ -84,7 +83,8 @@ function processAndSort(upcomingRaces: ProcessedRaceLink[], currentTime: Date) {
       return raceTime.getTime() > fiveMinutesAgo.getTime();
     })
     .sort(
-      (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+      (a, b) =>
+        new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
     );
 
   // Find the next upcoming race (will be the first one after filtering and sorting)
@@ -93,10 +93,8 @@ function processAndSort(upcomingRaces: ProcessedRaceLink[], currentTime: Date) {
   // Calculate seconds until next race
   const secondsUntilNext = nextRace
     ? Math.floor(
-      (new Date(nextRace.timestamp).getTime() - currentTime.getTime()) /
-      1000
-    )
+        (new Date(nextRace.timestamp).getTime() - currentTime.getTime()) / 1000
+      )
     : 0;
   return { nextRace, secondsUntilNext, upcomingRaces };
 }
-
