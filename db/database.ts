@@ -24,6 +24,7 @@ export interface Race {
   race_time: string;
   race_name: string;
   race_type: string;
+  race_id?: number;
 }
 
 export async function saveProcessedRaceLinks(links: any[]): Promise<void> {
@@ -116,6 +117,36 @@ export async function getRaceData(
     html: result.rows[0].html,
     timestamp: result.rows[0].timestamp,
   };
+}
+
+export interface RaceDataSummary {
+  data_id: number;
+  timestamp: Date;
+  race_id: number;
+}
+
+export async function getRaceDataByRaceId(race_id: number): Promise<RaceDataSummary[]> {
+  const query = `
+        SELECT data_id, created_at as timestamp, race_id
+        FROM race_data 
+        WHERE race_id = $1
+        ORDER BY created_at ASC
+    `;
+  const values = [race_id];
+  const result = await pool.query(query, values);
+  return result.rows;
+}
+
+export async function getRacesByDay(raceDay: string): Promise<Race[]> {
+  const query = `
+        SELECT venue, race_date, race_day, race_time, race_name, race_type, race_id
+        FROM races 
+        WHERE race_day = $1
+        ORDER BY race_time ASC
+    `;
+  const values = [raceDay];
+  const result = await pool.query(query, values);
+  return result.rows;
 }
 
 // Clean up pool on application shutdown
