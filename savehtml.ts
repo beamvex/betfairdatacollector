@@ -1,13 +1,51 @@
 import { Page } from "@playwright/test";
 import { insertRace, insertRaceData, findRace } from "./db/database";
 import { formatInTimeZone } from "date-fns-tz";
+import * as fs from "fs";
 
 export async function saveRaceHtml(
   page: Page,
   saveTime: Date,
   raceName: string
 ) {
-  const html = await page.content();
+  let html = await page.content();
+
+  // Remove all script tags and their contents
+  html = html.replace(
+    /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
+    ""
+  );
+
+  // Remove noscript tags and their contents
+  html = html.replace(
+    /<noscript\b[^<]*(?:(?!<\/noscript>)<[^<]*)*<\/noscript>/gi,
+    ""
+  );
+
+  // Remove SVG tags and their contents (could contain JavaScript)
+  html = html.replace(/<svg\b[^<]*(?:(?!<\/svg>)<[^<]*)*<\/svg>/gi, "");
+
+  // Remove inline JavaScript events (onclick, onload, etc)
+  html = html.replace(/\son\w+\s*=\s*(["'])(?:.*?)\1/g, "");
+  html = html.replace(/\son\w+\s*=\s*(?:[^\s>"']+)/g, "");
+
+  // Remove javascript: URLs
+  html = html.replace(/javascript:\s*[^"'\s>]*/gi, "");
+
+  // Remove data attributes that might contain JavaScript
+  html = html.replace(/\sdata-[a-zA-Z-]+\s*=\s*(["'])(?:.*?)\1/g, "");
+  html = html.replace(/\sdata-[a-zA-Z-]+\s*=\s*(?:[^\s>"']+)/g, "");
+
+  // Remove any remaining inline event handlers we might have missed
+  html = html.replace(
+    /\s(?:on[a-zA-Z]+|formaction|href)\s*=\s*(["'])(?:javascript:)?(?:.*?)\1/gi,
+    ""
+  );
+
+  // Clean up any empty attributes and multiple spaces
+  html = html.replace(/\s+/g, " ").replace(/\s*>/g, ">");
+
+  fs.writeFileSync(`./html/${raceName}.html`, html);
 
   const venue = "betfair";
   const raceType = "greyhound";
@@ -37,10 +75,12 @@ export async function saveRaceHtml(
   }
 
   // Save race data
-  await insertRaceData({
+  const dataId = await insertRaceData({
     race_id: raceId,
     raw_data: html,
   });
 
-  console.log(`Saved ${raceName} data to PostgreSQL (Race ID: ${raceId})`);
+  console.log(
+    `Saved ${raceName} data to PostgreSQL (Race ID: ${raceId}, Data ID: ${dataId})`
+  );
 }

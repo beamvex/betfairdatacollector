@@ -71,13 +71,15 @@ export async function insertRace(race: Race): Promise<number> {
   return result.rows[0].race_id;
 }
 
-export async function insertRaceData(raceData: RaceData): Promise<void> {
+export async function insertRaceData(raceData: RaceData): Promise<number> {
   const query = `
         INSERT INTO race_data (race_id, raw_data)
         VALUES ($1, $2)
+        RETURNING data_id
     `;
   const values = [raceData.race_id, raceData.raw_data];
-  await pool.query(query, values);
+  const result = await pool.query(query, values);
+  return result.rows[0].data_id;
 }
 
 // Function to check if a race already exists
@@ -93,6 +95,27 @@ export async function findRace(
   const values = [venue, race_time, race_day];
   const result = await pool.query(query, values);
   return result.rows.length > 0 ? result.rows[0].race_id : null;
+}
+
+export async function getRaceData(
+  data_id: number
+): Promise<{ html: string; timestamp: Date } | null> {
+  const query = `
+        SELECT raw_data as html, created_at as timestamp 
+        FROM race_data 
+        WHERE data_id = $1
+    `;
+  const values = [data_id];
+  const result = await pool.query(query, values);
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  return {
+    html: result.rows[0].html,
+    timestamp: result.rows[0].timestamp,
+  };
 }
 
 // Clean up pool on application shutdown

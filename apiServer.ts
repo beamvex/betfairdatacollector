@@ -1,6 +1,7 @@
 import express, { Request, Response, RequestHandler } from "express";
 import { MainLoopHandles } from "./mainLoop";
 import { ProcessedRaceLink } from "./types";
+import { getRaceData } from "./db/database";
 
 const app = express();
 const port = 3000;
@@ -50,6 +51,30 @@ const getState: RequestHandler = (_req, res) => {
 };
 
 app.get("/state", getState);
+
+// Endpoint to get race data by ID
+const getRaceDataHandler: RequestHandler = async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      res.status(400).json({ error: 'Invalid ID format' });
+      return;
+    }
+
+    const data = await getRaceData(id);
+    if (!data) {
+      res.status(404).json({ error: 'Race data not found' });
+      return;
+    }
+
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching race data:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+app.get("/race-data/:id", getRaceDataHandler);
 
 // Function to update the current state
 export function updateApiState(state: MainLoopHandles) {
