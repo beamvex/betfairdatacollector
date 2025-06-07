@@ -4,7 +4,7 @@ import { insertRace, insertRaceData, findRace } from "./db/database";
 export async function saveRaceHtml(
   page: Page,
   saveTime: Date,
-  raceName: string
+  raceName: string,
 ) {
   const html = await page.content();
 

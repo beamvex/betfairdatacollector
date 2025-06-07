@@ -80,7 +80,7 @@ export async function insertRaceData(raceData: RaceData): Promise<void> {
 export async function findRace(
   venue: string,
   race_date: Date,
-  race_time: string
+  race_time: string,
 ): Promise<number | null> {
   const query = `
         SELECT race_id FROM races 

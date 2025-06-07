@@ -1,6 +1,6 @@
-import express, { Request, Response, RequestHandler } from 'express';
-import { MainLoopHandles } from './mainLoop';
-import { ProcessedRaceLink } from './types';
+import express, { Request, Response, RequestHandler } from "express";
+import { MainLoopHandles } from "./mainLoop";
+import { ProcessedRaceLink } from "./types";
 
 const app = express();
 const port = 3000;
@@ -27,7 +27,7 @@ interface SanitizedState {
 // Endpoint to get current state
 const getState: RequestHandler = (_req, res) => {
   if (!currentState) {
-    res.status(404).json({ error: 'State not initialized' });
+    res.status(404).json({ error: "State not initialized" });
     return;
   }
 
@@ -35,20 +35,21 @@ const getState: RequestHandler = (_req, res) => {
   const sanitizedState: SanitizedState = {
     browserConnected: currentState.browser?.isConnected() ?? false,
     contextValid: currentState.context !== null,
-    mainPageValid: currentState.mainPage !== null && !currentState.mainPage.isClosed(),
+    mainPageValid:
+      currentState.mainPage !== null && !currentState.mainPage.isClosed(),
     openPages: Object.entries(currentState.openPages).map(([key, value]) => ({
       id: key,
       raceTime: value.raceTime,
       lastSaveTime: value.lastSaveTime,
-      pageValid: !value.page.isClosed()
+      pageValid: !value.page.isClosed(),
     })),
-    upcomingRaces: currentState.upcomingRaces
+    upcomingRaces: currentState.upcomingRaces,
   };
 
   res.json(sanitizedState);
 };
 
-app.get('/state', getState);
+app.get("/state", getState);
 
 // Function to update the current state
 export function updateApiState(state: MainLoopHandles) {

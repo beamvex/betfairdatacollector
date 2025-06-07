@@ -46,7 +46,7 @@ async function setupBrowser(): Promise<{
       console.log(`Cookies loaded successfully from ${cookiesFilePath}.`);
     } else {
       console.log(
-        `Cookies file not found at ${cookiesFilePath}. Starting with a fresh session.`
+        `Cookies file not found at ${cookiesFilePath}. Starting with a fresh session.`,
       );
     }
   } catch (error) {
@@ -84,13 +84,13 @@ async function acceptCookieConsent(page: Page) {
       console.log("Accepted cookie consent.");
     } else {
       console.log(
-        "Cookie consent button not found or not visible within timeout."
+        "Cookie consent button not found or not visible within timeout.",
       );
     }
   } catch (error) {
     console.warn(
       "Could not accept cookie consent (this might be okay if no banner appeared):",
-      (error as Error).message
+      (error as Error).message,
     );
   }
 }
@@ -125,7 +125,7 @@ async function main() {
         const updatedHandles = await runCycle(
           handles,
           setupBrowser,
-          acceptCookieConsent
+          acceptCookieConsent,
         );
         browser = updatedHandles.browser;
         context = updatedHandles.context;
@@ -150,7 +150,7 @@ async function main() {
             openPages,
             context,
             browser,
-            mainPage
+            mainPage,
           );
           openPages = errorResult.openPages;
           context = errorResult.context; // This context might be new
@@ -162,13 +162,13 @@ async function main() {
           console.log("Recovered from error using handleError.");
         } else {
           console.error(
-            "Cannot recover with handleError, browser/context/mainPage not available. Attempting full restart of browser setup..."
+            "Cannot recover with handleError, browser/context/mainPage not available. Attempting full restart of browser setup...",
           );
           if (browser && browser.isConnected()) {
             await browser
               .close()
               .catch((e) =>
-                console.error("Error closing browser during full recovery:", e)
+                console.error("Error closing browser during full recovery:", e),
               );
           }
           const newSetupResult = await setupBrowser(); // Re-initialize everything
@@ -183,7 +183,7 @@ async function main() {
   } catch (criticalError) {
     console.error(
       "Critical error in main execution, script will terminate:",
-      criticalError
+      criticalError,
     );
   } finally {
     console.log("Script is ending. Performing cleanup...");
@@ -202,7 +202,7 @@ async function main() {
 main().catch((e) => {
   console.error(
     "Unhandled critical error at the top level of main execution:",
-    e
+    e,
   );
   process.exit(1); // Exit with an error code
 });

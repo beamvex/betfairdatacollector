@@ -13,6 +13,17 @@
       "*": ["*"]
     }
   },
-  "include": ["tests/**/*", "example.spec.ts", "getraces.ts", "handleerrors.ts", "processDatesToLocalTZ.ts", "processRace.ts", "savehtml.ts", "setup.ts", "types.ts", "updateUpcomingRaces.ts"],
+  "include": [
+    "tests/**/*",
+    "example.spec.ts",
+    "getraces.ts",
+    "handleerrors.ts",
+    "processDatesToLocalTZ.ts",
+    "processRace.ts",
+    "savehtml.ts",
+    "setup.ts",
+    "types.ts",
+    "updateUpcomingRaces.ts"
+  ],
   "exclude": ["node_modules"]
 }

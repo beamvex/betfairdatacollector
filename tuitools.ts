@@ -12,14 +12,14 @@ export const banner = () => {
       "  Betfair Data Collector".padEnd(120) +
       formatInTimeZone(new Date(), "Europe/London", "HH:mm:ss").padStart(10) +
       "  " +
-      ansi.style.reset
+      ansi.style.reset,
   );
   console.log(
     ansi.style.reset +
       ansi.style.bold +
       ansi.style.green +
       "  ======================================  " +
-      ansi.style.reset
+      ansi.style.reset,
   );
   console.log();
 };

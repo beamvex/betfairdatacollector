@@ -23,13 +23,13 @@ export async function runCycle(
     context: BrowserContext;
     mainPage: Page;
   }>,
-  acceptCookieConsentFunc: (page: Page) => Promise<void>
+  acceptCookieConsentFunc: (page: Page) => Promise<void>,
 ): Promise<MainLoopHandles> {
   let { browser, context, mainPage, openPages } = handles;
 
   if (!browser || !context || !mainPage || mainPage.isClosed()) {
     console.log(
-      "Browser, context, or mainPage is invalid/closed, re-initializing..."
+      "Browser, context, or mainPage is invalid/closed, re-initializing...",
     );
     if (browser && browser.isConnected()) {
       await browser
@@ -47,18 +47,18 @@ export async function runCycle(
   // Ensure mainPage and context are not null after potential re-initialization for subsequent operations
   if (!mainPage) {
     throw new Error(
-      "mainPage is null after re-initialization check. This should not happen."
+      "mainPage is null after re-initialization check. This should not happen.",
     );
   }
   if (!context) {
     throw new Error(
-      "context is null after re-initialization check. This should not happen."
+      "context is null after re-initialization check. This should not happen.",
     );
   }
 
   console.log("Navigating to race listing page...");
   await mainPage.goto(
-    "https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339"
+    "https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339",
   );
 
   await acceptCookieConsentFunc(mainPage);
@@ -82,7 +82,7 @@ export async function runCycle(
     openPages,
     context,
     mainPage,
-    browser
+    browser,
   );
   console.log("Finished updating upcoming races for this cycle.");
 
