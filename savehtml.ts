@@ -1,10 +1,11 @@
 import { Page } from "@playwright/test";
 import { insertRace, insertRaceData, findRace } from "./db/database";
+import { formatInTimeZone } from "date-fns-tz";
 
 export async function saveRaceHtml(
   page: Page,
   saveTime: Date,
-  raceName: string,
+  raceName: string
 ) {
   const html = await page.content();
 
@@ -14,7 +15,11 @@ export async function saveRaceHtml(
   const raceTime = `${String(saveTime.getHours()).padStart(2, "0")}:${String(saveTime.getMinutes()).padStart(2, "0")}`;
 
   // Check if race exists
-  const existingRaceId = await findRace(venue.trim(), saveTime, raceTime);
+  const existingRaceId = await findRace(
+    venue.trim(),
+    raceTime,
+    formatInTimeZone(saveTime, "Europe/London", "yyyy-MM-dd")
+  );
 
   let raceId: number;
   if (!existingRaceId) {
@@ -23,6 +28,7 @@ export async function saveRaceHtml(
       venue: venue.trim(),
       race_date: saveTime,
       race_time: raceTime,
+      race_day: formatInTimeZone(saveTime, "Europe/London", "yyyy-MM-dd"),
       race_name: raceName,
       race_type: raceType.trim(),
     });

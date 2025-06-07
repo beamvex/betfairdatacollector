@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { config } from "dotenv";
+import { formatInTimeZone } from "date-fns-tz";
 
 config({ path: ".env", override: true }); // Load environment variables
 
@@ -19,6 +20,7 @@ const pool = new Pool(dbconfig);
 export interface Race {
   venue: string;
   race_date: Date;
+  race_day: string;
   race_time: string;
   race_name: string;
   race_type: string;
@@ -33,6 +35,7 @@ export async function saveProcessedRaceLinks(links: any[]): Promise<void> {
       venue: "betfair",
       race_date: new Date(link.timestamp),
       race_time: new Date(link.timestamp).toTimeString().split(" ")[0],
+      race_day: formatInTimeZone(link.timestamp, "Europe/London", "yyyy-MM-dd"),
       race_name: link.text,
       race_type: "greyhound",
     };
@@ -47,9 +50,9 @@ export interface RaceData {
 
 export async function insertRace(race: Race): Promise<number> {
   const query = `
-        INSERT INTO races (venue, race_date, race_time, race_name, race_type)
-        VALUES ($1, $2, $3, $4, $5)
-        ON CONFLICT (venue, race_date, race_time)
+        INSERT INTO races (venue, race_date, race_time, race_day, race_name, race_type)
+        VALUES ($1, $2, $3, $4, $5, $6)
+        ON CONFLICT (venue, race_day, race_name)
         DO UPDATE SET
           race_name = EXCLUDED.race_name,
           race_type = EXCLUDED.race_type
@@ -59,6 +62,7 @@ export async function insertRace(race: Race): Promise<number> {
     race.venue,
     race.race_date,
     race.race_time,
+    race.race_day,
     race.race_name,
     race.race_type,
   ];
@@ -79,14 +83,14 @@ export async function insertRaceData(raceData: RaceData): Promise<void> {
 // Function to check if a race already exists
 export async function findRace(
   venue: string,
-  race_date: Date,
   race_time: string,
+  race_day: string
 ): Promise<number | null> {
   const query = `
         SELECT race_id FROM races 
-        WHERE venue = $1 AND race_date = $2 AND race_time = $3
+        WHERE venue = $1 AND race_time = $2 AND race_day = $3
     `;
-  const values = [venue, race_date, race_time];
+  const values = [venue, race_time, race_day];
   const result = await pool.query(query, values);
   return result.rows.length > 0 ? result.rows[0].race_id : null;
 }

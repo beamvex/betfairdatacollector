@@ -4,11 +4,12 @@ CREATE TABLE IF NOT EXISTS races (
     venue VARCHAR(100) NOT NULL,
     race_date DATE NOT NULL,
     race_time TIME NOT NULL,
-    race_name VARCHAR(200),
+    race_day VARCHAR(10) NOT NULL,
+    race_name VARCHAR(200) NOT NULL,
     race_type VARCHAR(50),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(venue, race_date, race_time)
+    UNIQUE(venue, race_day, race_name)
 );
 
 -- Create race_data table
