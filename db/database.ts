@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import { config } from "dotenv";
 
-config(); // Load environment variables
+config({ path: ".env", override: true }); // Load environment variables
 
 const dbconfig = {
   user: process.env.POSTGRES_USER,
@@ -26,7 +26,7 @@ export interface Race {
 
 export async function saveProcessedRaceLinks(links: any[]): Promise<void> {
   console.log(dbconfig);
-  
+
   // Insert or update races
   for (const link of links) {
     const race: Race = {

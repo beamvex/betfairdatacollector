@@ -8,7 +8,7 @@ export async function saveRaceHtml(
 ) {
   const html = await page.content();
 
-  const venue = "whocares";
+  const venue = "betfair";
   const raceType = "greyhound";
 
   const raceTime = `${String(saveTime.getHours()).padStart(2, "0")}:${String(saveTime.getMinutes()).padStart(2, "0")}`;
