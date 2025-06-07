@@ -19,27 +19,9 @@ export async function updateUpcomingRaces(
     const currentTime = new Date();
 
     // Remove past races and sort remaining ones
-    upcomingRaces = upcomingRaces
-      .filter((race) => {
-        const raceTime = new Date(race.timestamp);
-        const fiveMinutesAgo = new Date(currentTime.getTime() - 5 * 60 * 1000);
-        return raceTime.getTime() > fiveMinutesAgo.getTime();
-      })
-      .sort(
-        (a, b) =>
-          new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-      );
-
-    // Find the next upcoming race (will be the first one after filtering and sorting)
-    const nextRace = upcomingRaces[0];
-
-    // Calculate seconds until next race
-    const secondsUntilNext = nextRace
-      ? Math.floor(
-          (new Date(nextRace.timestamp).getTime() - currentTime.getTime()) /
-            1000
-        )
-      : 0;
+    let nextRace;
+    let secondsUntilNext;
+    ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(upcomingRaces, currentTime));
 
     banner();
 
@@ -48,10 +30,17 @@ export async function updateUpcomingRaces(
       console.log("Upcoming races:");
       upcomingRaces.slice(0, 5).forEach((race, idx) => {
         const raceTime = new Date(race.timestamp);
+
         const timeStr = formatInTimeZone(raceTime, "Europe/London", "HH:mm:ss");
         const secs = Math.floor((raceTime.getTime() - currentTime.getTime()) / 1000);
         console.log(
-          `${String(idx + 1).padStart(2)}. ${timeStr} | ${race.text.padEnd(25)} | ${secs} seconds`
+          `${race.timestamp}
+          ${raceTime} 
+          ${currentTime}
+          ${raceTime.getTime()}
+          ${currentTime.getTime()}
+          ${raceTime.getTime() - currentTime.getTime()}
+          ${String(idx + 1).padStart(2)}. ${timeStr} | ${race.text.padEnd(25)} | ${secs} seconds`
         );
       });
     } else {
@@ -87,3 +76,27 @@ export async function updateUpcomingRaces(
   }
   return upcomingRaces;
 }
+function processAndSort(upcomingRaces: ProcessedRaceLink[], currentTime: Date) {
+  upcomingRaces = upcomingRaces
+    .filter((race) => {
+      const raceTime = new Date(race.timestamp);
+      const fiveMinutesAgo = new Date(currentTime.getTime() - 5 * 60 * 1000);
+      return raceTime.getTime() > fiveMinutesAgo.getTime();
+    })
+    .sort(
+      (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+    );
+
+  // Find the next upcoming race (will be the first one after filtering and sorting)
+  const nextRace = upcomingRaces[0];
+
+  // Calculate seconds until next race
+  const secondsUntilNext = nextRace
+    ? Math.floor(
+      (new Date(nextRace.timestamp).getTime() - currentTime.getTime()) /
+      1000
+    )
+    : 0;
+  return { nextRace, secondsUntilNext, upcomingRaces };
+}
+

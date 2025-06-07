@@ -14,7 +14,7 @@ describe('processDatesToLocalTZ', () => {
       { text: '16:34 Romford', href: '/race1' }
     ];
     const result = processDatesToLocalTZ(raceLinks);
-    expect(result[0].timestamp.startsWith('2025-06-06')).toBe(true);
+    expect(result[0].timestamp.startsWith('2025-06-06T15:34')).toBe(true);
   });
 
   it('should convert a race earlier today to tomorrow (London time)', () => {
