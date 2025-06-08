@@ -5,22 +5,13 @@ import { getRaces } from "./getraces";
 import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { updateUpcomingRaces } from "./updateUpcomingRaces";
 
-export interface MainLoopHandles {
-  browser: Browser | null;
-  context: BrowserContext | null;
-  mainPage: Page | null;
-  openPages: Record<
-    string,
-    { page: Page; raceTime: Date; lastSaveTime: number }
-  >;
-  upcomingRaces: ProcessedRaceLink[];
-}
+import { RunContext } from "./interfaces";
 
 export async function runCycle(
-  handles: MainLoopHandles,
-  setupBrowserFunc: (runContext: MainLoopHandles) => Promise<void>,
+  handles: RunContext,
+  setupBrowserFunc: (runContext: RunContext) => Promise<void>,
   acceptCookieConsentFunc: (page: Page) => Promise<void>
-): Promise<MainLoopHandles> {
+): Promise<RunContext> {
   let { browser, context, mainPage, openPages } = handles;
 
   if (!browser || !context || !mainPage || mainPage.isClosed()) {

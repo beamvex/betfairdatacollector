@@ -1,6 +1,6 @@
 import express, { Request, Response, RequestHandler } from "express";
-import { MainLoopHandles } from "./mainLoop";
 import { ProcessedRaceLink } from "./types";
+import { RunContext } from "./interfaces";
 import {
   getRaceData,
   getRacesByDay,
@@ -10,7 +10,7 @@ import {
 const app = express();
 const port = 3000;
 
-let currentState: MainLoopHandles | null = null;
+let currentState: RunContext | null = null;
 
 app.use(express.json());
 
@@ -238,7 +238,7 @@ const getRaceDataListHandler: RequestHandler = async (req, res) => {
 app.get("/race/:raceId/data", getRaceDataListHandler);
 
 // Function to update the current state
-export function updateApiState(state: MainLoopHandles) {
+export function updateApiState(state: RunContext) {
   currentState = state;
 }
 

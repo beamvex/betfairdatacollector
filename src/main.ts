@@ -1,4 +1,4 @@
-import { MainLoopHandles, runCycle } from "./mainLoop";
+import { runCycle } from "./mainLoop";
 import { startApiServer, updateApiState } from "./apiServer";
 import { handleLoopError } from "./handleerrors";
 import { banner } from "./tuitools";
@@ -10,7 +10,7 @@ import { acceptCookieConsent } from "./cookies";
 async function mainProcess(runContext: RunContext) {
   try {
     banner();
-    let handles: MainLoopHandles = {
+    let handles: RunContext = {
       browser: runContext.browser!,
       context: runContext.context!,
       mainPage: runContext.mainPage!,
@@ -46,6 +46,7 @@ async function main() {
     context: null,
     mainPage: null,
     openPages: {},
+    upcomingRaces: [],
   };
 
   await startApiServer();
