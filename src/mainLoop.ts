@@ -1,6 +1,6 @@
 import { Browser, BrowserContext, Page } from "playwright";
 import { ProcessedRaceLink, RaceLink } from "./types";
-import { saveProcessedRaceLinks } from "./src/db/database";
+import { saveProcessedRaceLinks } from "./db/database";
 import { getRaces } from "./getraces";
 import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { updateUpcomingRaces } from "./updateUpcomingRaces";
@@ -18,11 +18,7 @@ export interface MainLoopHandles {
 
 export async function runCycle(
   handles: MainLoopHandles,
-  setupBrowserFunc: () => Promise<{
-    browser: Browser;
-    context: BrowserContext;
-    mainPage: Page;
-  }>,
+  setupBrowserFunc: (runContext: MainLoopHandles) => Promise<void>,
   acceptCookieConsentFunc: (page: Page) => Promise<void>
 ): Promise<MainLoopHandles> {
   let { browser, context, mainPage, openPages } = handles;
@@ -36,10 +32,10 @@ export async function runCycle(
         .close()
         .catch((e) => console.error("Error closing old browser:", e));
     }
-    const newSetupResult = await setupBrowserFunc();
-    browser = newSetupResult.browser;
-    context = newSetupResult.context;
-    mainPage = newSetupResult.mainPage;
+    await setupBrowserFunc(handles);
+    browser = handles.browser;
+    context = handles.context;
+    mainPage = handles.mainPage;
     openPages = {}; // Reset open pages
     console.log("Re-initialization complete.");
   }
@@ -77,11 +73,14 @@ export async function runCycle(
   let upcomingRaces: ProcessedRaceLink[] = [...processedLinks];
 
   console.log("Updating upcoming races...");
+  if (!browser) {
+    throw new Error("Browser is null when trying to update upcoming races");
+  }
   await updateUpcomingRaces(
     upcomingRaces,
     openPages,
-    context,
-    mainPage,
+    context!,
+    mainPage!,
     browser
   );
   console.log("Finished updating upcoming races for this cycle.");

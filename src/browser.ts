@@ -5,11 +5,7 @@ import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import * as fs from "fs";
 import * as path from "path";
 
-export async function setupBrowser(): Promise<{
-  browser: Browser;
-  context: BrowserContext;
-  mainPage: Page;
-}> {
+export async function setupBrowser(runContext: RunContext): Promise<void> {
   chromium.use(StealthPlugin());
 
   console.log("Launching browser...");
@@ -38,8 +34,9 @@ export async function setupBrowser(): Promise<{
   }
 
   console.log("Creating new page...");
-  const mainPage = await context.newPage();
-  return { browser, context, mainPage };
+  runContext.mainPage = await context.newPage();
+  runContext.browser = browser;
+  runContext.context = context;
 }
 
 export async function saveCookies(context: BrowserContext) {

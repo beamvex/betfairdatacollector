@@ -1,4 +1,41 @@
 import { Page, Browser, BrowserContext } from "@playwright/test";
+import { RunContext } from "./interfaces";
+import { setupBrowser } from "./browser";
+
+export async function handleLoopError(error: unknown, runContext: RunContext) {
+  console.error("Error in main loop:", error);
+
+  if (runContext.browser && runContext.context && runContext.mainPage) {
+    const errorResult = await handleError(
+      error,
+      runContext.openPages,
+      runContext.context,
+      runContext.browser,
+      runContext.mainPage
+    );
+
+    runContext.openPages = errorResult.openPages;
+    runContext.context = errorResult.context;
+    runContext.mainPage = errorResult.mainPage;
+    if (errorResult.browser) runContext.browser = errorResult.browser;
+
+    console.log("Recovered from error using handleError.");
+  } else {
+    console.error(
+      "Cannot recover with handleError, attempting full restart..."
+    );
+    if (runContext.browser?.isConnected()) {
+      await runContext.browser
+        .close()
+        .catch((e) =>
+          console.error("Error closing browser during full recovery:", e)
+        );
+    }
+    await setupBrowser(runContext);
+    runContext.openPages = {};
+    console.log("Full browser setup restart complete.");
+  }
+}
 
 export async function handleError(
   error: any,

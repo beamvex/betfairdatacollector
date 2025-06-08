@@ -1,7 +1,6 @@
-import { Browser, BrowserContext, Page } from "playwright";
 import { MainLoopHandles, runCycle } from "./mainLoop";
 import { startApiServer, updateApiState } from "./apiServer";
-import { handleError as originalHandleError } from "./handleerrors";
+import { handleLoopError } from "./handleerrors";
 import { banner } from "./tuitools";
 import { RunContext } from "./interfaces";
 import { setupBrowser, cleanUp } from "./browser";
@@ -41,45 +40,6 @@ async function mainProcess(runContext: RunContext) {
   }
 }
 
-async function handleLoopError(error: unknown, runContext: RunContext) {
-  console.error("Error in main loop:", error);
-
-  if (runContext.browser && runContext.context && runContext.mainPage) {
-    const errorResult = await originalHandleError(
-      error,
-      runContext.openPages,
-      runContext.context,
-      runContext.browser,
-      runContext.mainPage
-    );
-
-    runContext.openPages = errorResult.openPages;
-    runContext.context = errorResult.context;
-    runContext.mainPage = errorResult.mainPage;
-    if (errorResult.browser) runContext.browser = errorResult.browser;
-
-    console.log("Recovered from error using handleError.");
-  } else {
-    console.error(
-      "Cannot recover with handleError, attempting full restart..."
-    );
-    if (runContext.browser?.isConnected()) {
-      await runContext.browser
-        .close()
-        .catch((e) =>
-          console.error("Error closing browser during full recovery:", e)
-        );
-    }
-    const setup = await setupBrowser();
-    runContext.browser = setup.browser;
-    runContext.context = setup.context;
-    runContext.mainPage = setup.mainPage;
-    runContext.openPages = {};
-    console.log("Full browser setup restart complete.");
-  }
-}
-
-
 async function main() {
   const runContext: RunContext = {
     browser: null,
@@ -91,10 +51,7 @@ async function main() {
   await startApiServer();
 
   try {
-    const setup = await setupBrowser();
-    runContext.browser = setup.browser;
-    runContext.context = setup.context;
-    runContext.mainPage = setup.mainPage;
+    await setupBrowser(runContext);
     while (true) {
       await mainProcess(runContext);
     }
