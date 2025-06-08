@@ -1,7 +1,11 @@
 import express, { Request, Response, RequestHandler } from "express";
 import { MainLoopHandles } from "./mainLoop";
 import { ProcessedRaceLink } from "./types";
-import { getRaceData, getRacesByDay, getRaceDataByRaceId } from "./db/database";
+import {
+  getRaceData,
+  getRacesByDay,
+  getRaceDataByRaceId,
+} from "./src/db/database";
 
 const app = express();
 const port = 3000;
