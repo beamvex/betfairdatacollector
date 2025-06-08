@@ -1,40 +1,15 @@
 import { runCycle } from "./mainLoop";
-import { startApiServer, updateApiState } from "./apiServer";
+import { startApiServer } from "./apiServer";
 import { handleLoopError } from "./handleerrors";
 import { banner } from "./tuitools";
 import { RunContext } from "./interfaces";
 import { setupBrowser, cleanUp } from "./browser";
 
-import { acceptCookieConsent } from "./cookies";
-
 async function mainProcess(runContext: RunContext) {
   try {
     banner();
-    let handles: RunContext = {
-      browser: runContext.browser!,
-      context: runContext.context!,
-      mainPage: runContext.mainPage!,
-      openPages: runContext.openPages,
-      upcomingRaces: [],
-    };
 
-    const updatedHandles = await runCycle(
-      handles,
-      setupBrowser,
-      acceptCookieConsent
-    );
-    runContext.browser = updatedHandles.browser;
-    runContext.context = updatedHandles.context;
-    runContext.mainPage = updatedHandles.mainPage;
-    runContext.openPages = updatedHandles.openPages;
-
-    updateApiState({
-      browser: runContext.browser,
-      context: runContext.context,
-      mainPage: runContext.mainPage,
-      openPages: runContext.openPages,
-      upcomingRaces: updatedHandles.upcomingRaces,
-    });
+    await runCycle(runContext);
   } catch (error) {
     await handleLoopError(error, runContext);
   }

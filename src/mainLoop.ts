@@ -1,17 +1,14 @@
-import { Browser, BrowserContext, Page } from "playwright";
 import { ProcessedRaceLink, RaceLink } from "./types";
 import { saveProcessedRaceLinks } from "./db/database";
 import { getRaces } from "./getraces";
 import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { updateUpcomingRaces } from "./updateUpcomingRaces";
+import { acceptCookieConsent } from "./cookies";
 
 import { RunContext } from "./interfaces";
+import { setupBrowser } from "./browser";
 
-export async function runCycle(
-  handles: RunContext,
-  setupBrowserFunc: (runContext: RunContext) => Promise<void>,
-  acceptCookieConsentFunc: (page: Page) => Promise<void>
-): Promise<RunContext> {
+export async function runCycle(handles: RunContext): Promise<RunContext> {
   let { browser, context, mainPage, openPages } = handles;
 
   if (!browser || !context || !mainPage || mainPage.isClosed()) {
@@ -23,7 +20,7 @@ export async function runCycle(
         .close()
         .catch((e) => console.error("Error closing old browser:", e));
     }
-    await setupBrowserFunc(handles);
+    await setupBrowser(handles);
     browser = handles.browser;
     context = handles.context;
     mainPage = handles.mainPage;
@@ -48,7 +45,7 @@ export async function runCycle(
     "https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339"
   );
 
-  await acceptCookieConsentFunc(mainPage);
+  await acceptCookieConsent(mainPage);
   console.log("Successfully navigated to race listing page.");
 
   const raceLinks: RaceLink[] = await getRaces(mainPage);
