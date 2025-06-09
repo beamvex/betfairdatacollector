@@ -1,6 +1,7 @@
 import request from "supertest";
 import express from "express";
 import * as api from "./apiServer";
+import { RunContext } from "./interfaces";
 
 jest.mock("./db/database", () => ({
   getRaceData: jest.fn(async (id) =>
@@ -57,7 +58,7 @@ describe("apiServer", () => {
           timestamp: new Date().toISOString(),
         },
       ],
-    } as any);
+    } as unknown as RunContext);
   });
 
   it("GET /state returns sanitized state", async () => {
