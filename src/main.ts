@@ -4,6 +4,7 @@ import { handleLoopError } from "./handleerrors";
 import { banner } from "./tuitools";
 import { RunContext } from "./interfaces";
 import { setupBrowser, cleanUp } from "./browser";
+import logger from "./logger";
 
 async function mainProcess(runContext: RunContext) {
   try {
@@ -39,6 +40,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error("Unhandled error at top level:", error);
+  logger.error({ err: error }, "Unhandled error at top level:");
   process.exit(1);
 });

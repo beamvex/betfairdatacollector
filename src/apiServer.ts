@@ -2,6 +2,7 @@ import express, { Request, Response, RequestHandler } from "express";
 import { ProcessedRaceLink } from "./types";
 import { RunContext } from "./interfaces";
 import { getRaceData, getRacesByDay, getRaceDataByRaceId } from "./db/database";
+import logger from "./logger";
 
 const app = express();
 const port = 3000;
@@ -77,7 +78,7 @@ export const getRaceDataHandler: RequestHandler = async (req, res) => {
       res.json(data);
     }
   } catch (error) {
-    console.error("Error fetching race data:", error);
+    logger.error({ err: error }, "Error fetching race data:");
     res.status(500).json({ error: "Internal server error" });
   }
 };
@@ -154,7 +155,7 @@ export const getRacesByDayHandler: RequestHandler = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error("Error fetching races:", error);
+    logger.error({ err: error }, "Error fetching races:");
     res.status(500).json({ error: "Internal server error" });
   }
 };
@@ -226,7 +227,7 @@ export const getRaceDataListHandler: RequestHandler = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error("Error fetching race data entries:", error);
+    logger.error({ err: error }, "Error fetching race data entries:");
     res.status(500).json({ error: "Internal server error" });
   }
 };
@@ -242,7 +243,7 @@ export function updateApiState(state: RunContext) {
 export function startApiServer() {
   return new Promise<void>((resolve) => {
     app.listen(port, () => {
-      console.log(`API server listening at http://localhost:${port}`);
+      logger.info(`API server listening at http://localhost:${port}`);
       resolve();
     });
   });

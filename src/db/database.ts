@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 import { config } from "dotenv";
 import { formatInTimeZone } from "date-fns-tz";
+import logger from "../logger";
 
 config({ path: ".env", override: true }); // Load environment variables
 
@@ -12,7 +13,7 @@ const dbconfig = {
   port: parseInt(process.env.POSTGRES_PORT || "5432"),
 };
 
-console.log(dbconfig);
+logger.info(dbconfig);
 
 // Create a connection pool
 const pool = new Pool(dbconfig);
@@ -28,7 +29,7 @@ export interface Race {
 }
 
 export async function saveProcessedRaceLinks(links: any[]): Promise<void> {
-  console.log(dbconfig);
+  logger.info(dbconfig);
 
   // Insert or update races
   for (const link of links) {

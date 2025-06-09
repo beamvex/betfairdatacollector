@@ -1,9 +1,10 @@
 import { Page, Browser, BrowserContext } from "@playwright/test";
 import { RunContext } from "./interfaces";
 import { setupBrowser } from "./browser";
+import logger from "./logger";
 
 export async function handleLoopError(error: unknown, runContext: RunContext) {
-  console.error("Error in main loop:", error);
+  logger.error("Error in main loop:", error);
 
   if (runContext.browser && runContext.context && runContext.mainPage) {
     const errorResult = await handleError(
@@ -19,21 +20,21 @@ export async function handleLoopError(error: unknown, runContext: RunContext) {
     runContext.mainPage = errorResult.mainPage;
     if (errorResult.browser) runContext.browser = errorResult.browser;
 
-    console.log("Recovered from error using handleError.");
+    logger.info("Recovered from error using handleError.");
   } else {
-    console.error(
+    logger.error(
       "Cannot recover with handleError, attempting full restart...",
     );
     if (runContext.browser?.isConnected()) {
       await runContext.browser
         .close()
         .catch((e) =>
-          console.error("Error closing browser during full recovery:", e),
+          logger.error("Error closing browser during full recovery:", e),
         );
     }
     await setupBrowser(runContext);
     runContext.openPages = {};
-    console.log("Full browser setup restart complete.");
+    logger.info("Full browser setup restart complete.");
   }
 }
 
@@ -47,7 +48,7 @@ export async function handleError(
   browser: Browser,
   mainPage: Page,
 ) {
-  console.error("Error occurred:", error);
+  logger.error("Error occurred:", error);
 
   // Close the context and clean up
   try {
@@ -57,12 +58,12 @@ export async function handleError(
         const pageInfo = openPages[raceName];
         await pageInfo.page.close();
       } catch (e) {
-        console.error(`Error closing race page ${raceName}:`, e);
+        logger.error(`Error closing race page ${raceName}:`, e);
       }
     }
     await context.close();
   } catch (e) {
-    console.error("Error during cleanup:", e);
+    logger.error("Error during cleanup:", e);
   }
 
   // Create new context and page

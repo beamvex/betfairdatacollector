@@ -1,10 +1,11 @@
 import * as ansi from "ansi-escape-sequences";
 import { formatInTimeZone } from "date-fns-tz";
+import logger from "./logger";
 
 export const banner = () => {
-  console.log(ansi.erase.display(2));
-  console.log(ansi.cursor.position(1, 1));
-  console.log(
+  logger.info(ansi.erase.display(2));
+  logger.info(ansi.cursor.position(1, 1));
+  logger.info(
     ansi.style.reset +
       ansi.style.bold +
       ansi.style["bg-green"] +
@@ -14,12 +15,12 @@ export const banner = () => {
       "  " +
       ansi.style.reset,
   );
-  console.log(
+  logger.info(
     ansi.style.reset +
       ansi.style.bold +
       ansi.style.green +
       "  ======================================  " +
       ansi.style.reset,
   );
-  console.log();
+  logger.info();
 };

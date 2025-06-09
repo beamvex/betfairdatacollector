@@ -7,25 +7,26 @@ import { acceptCookieConsent } from "./cookies";
 
 import { RunContext } from "./interfaces";
 import { setupBrowser } from "./browser";
+import logger from "./logger";
 
 export async function runCycle(handles: RunContext): Promise<RunContext> {
   let { browser, context, mainPage, openPages } = handles;
 
   if (!browser || !context || !mainPage || mainPage.isClosed()) {
-    console.log(
+    logger.info(
       "Browser, context, or mainPage is invalid/closed, re-initializing...",
     );
     if (browser && browser.isConnected()) {
       await browser
         .close()
-        .catch((e) => console.error("Error closing old browser:", e));
+        .catch((e) => logger.error("Error closing old browser:", e));
     }
     await setupBrowser(handles);
     browser = handles.browser;
     context = handles.context;
     mainPage = handles.mainPage;
     openPages = {}; // Reset open pages
-    console.log("Re-initialization complete.");
+    logger.info("Re-initialization complete.");
   }
 
   // Ensure mainPage and context are not null after potential re-initialization for subsequent operations
@@ -40,27 +41,27 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
     );
   }
 
-  console.log("Navigating to race listing page...");
+  logger.info("Navigating to race listing page...");
   await mainPage.goto(
     "https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339",
   );
 
   await acceptCookieConsent(mainPage);
-  console.log("Successfully navigated to race listing page.");
+  logger.info("Successfully navigated to race listing page.");
 
   const raceLinks: RaceLink[] = await getRaces(mainPage);
-  console.log(`Found ${raceLinks.length} raw race links.`);
+  logger.info(`Found ${raceLinks.length} raw race links.`);
 
   const processedLinks: ProcessedRaceLink[] = processDatesToLocalTZ(raceLinks);
-  console.log(`Processed ${processedLinks.length} race links.`);
+  logger.info(`Processed ${processedLinks.length} race links.`);
 
   // Save processed links to database
   await saveProcessedRaceLinks(processedLinks);
-  console.log(`Saved ${processedLinks.length} race links to database`);
+  logger.info(`Saved ${processedLinks.length} race links to database`);
 
   let upcomingRaces: ProcessedRaceLink[] = [...processedLinks];
 
-  console.log("Updating upcoming races...");
+  logger.info("Updating upcoming races...");
   if (!browser) {
     throw new Error("Browser is null when trying to update upcoming races");
   }
@@ -71,9 +72,9 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
     mainPage!,
     browser,
   );
-  console.log("Finished updating upcoming races for this cycle.");
+  logger.info("Finished updating upcoming races for this cycle.");
 
-  console.log("Cycle complete. Refreshing race list in 5 minutes...");
+  logger.info("Cycle complete. Refreshing race list in 5 minutes...");
   await new Promise((resolve) => setTimeout(resolve, 5 * 60 * 1000));
 
   return { browser, context, mainPage, openPages, upcomingRaces };

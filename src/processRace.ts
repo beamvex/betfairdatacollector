@@ -2,6 +2,7 @@ import { Page, BrowserContext } from "@playwright/test";
 import { ProcessedRaceLink } from "./types";
 import { formatInTimeZone } from "date-fns-tz";
 import { saveRaceHtml } from "./savehtml";
+import logger from "./logger";
 
 export async function processRace(
   raceLink: ProcessedRaceLink,
@@ -22,7 +23,7 @@ export async function processRace(
     timeUntilRace > -300000 &&
     !(raceLink.text in openPages)
   ) {
-    console.log(
+    logger.info(
       `Opening race at ${raceLink.text} (${formatInTimeZone(raceTime, "Europe/London", "HH:mm:ss")})`,
     );
     const newPage = await context.newPage();
@@ -42,7 +43,7 @@ export async function processRace(
         await saveRaceHtml(pageInfo.page, new Date(), raceLink.text);
         pageInfo.lastSaveTime = now;
       } catch (error) {
-        console.error(`Error saving HTML for race ${raceLink.text}:`, error);
+        logger.error(`Error saving HTML for race ${raceLink.text}:`, error);
       }
     }
   }

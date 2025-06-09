@@ -4,6 +4,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { updateApiState } from "./apiServer";
 import { processRace } from "./processRace";
 import { banner } from "./tuitools";
+import logger from "./logger";
 
 export async function updateUpcomingRaces(
   upcomingRaces: ProcessedRaceLink[],
@@ -30,7 +31,7 @@ export async function updateUpcomingRaces(
 
     // Display the first 5 upcoming races
     if (upcomingRaces.length > 0) {
-      console.log("Upcoming races:");
+      logger.info("Upcoming races:");
       upcomingRaces.slice(0, 5).forEach((race, idx) => {
         const raceTime = new Date(race.timestamp);
 
@@ -38,15 +39,15 @@ export async function updateUpcomingRaces(
         const secs = Math.floor(
           (raceTime.getTime() - currentTime.getTime()) / 1000,
         );
-        console.log(
+        logger.info(
           `${String(idx + 1).padStart(2)}. ${timeStr} | ${race.text.padEnd(25)} | ${secs} seconds`,
         );
       });
     } else {
-      console.log("No upcoming races");
+      logger.info("No upcoming races");
     }
 
-    console.log(
+    logger.info(
       `${
         nextRace
           ? `Next race at ${nextRace.text} (${formatInTimeZone(new Date(nextRace.timestamp), "Europe/London", "HH:mm:ss")}) - ${secondsUntilNext} seconds remaining`
@@ -61,7 +62,7 @@ export async function updateUpcomingRaces(
     // Close pages 5 minutes after their race time
     for (const [raceText, pageInfo] of Object.entries(openPages)) {
       if (currentTime.getTime() - pageInfo.raceTime.getTime() >= 300000) {
-        console.log(`Closing race at ${raceText}`);
+        logger.info(`Closing race at ${raceText}`);
         await pageInfo.page.close();
         delete openPages[raceText];
       }

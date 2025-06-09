@@ -4,14 +4,15 @@ import { chromium } from "playwright-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import * as fs from "fs";
 import * as path from "path";
+import logger from "./logger";
 
 export async function setupBrowser(runContext: RunContext): Promise<void> {
   chromium.use(StealthPlugin());
 
-  console.log("Launching browser...");
+  logger.info("Launching browser...");
   const browser = await chromium.launch({ headless: true });
 
-  console.log("Creating new browser context...");
+  logger.info("Creating new browser context...");
   const context = await browser.newContext({
     userAgent:
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36",
@@ -23,17 +24,17 @@ export async function setupBrowser(runContext: RunContext): Promise<void> {
     if (fs.existsSync(cookiesFilePath)) {
       const cookies = JSON.parse(fs.readFileSync(cookiesFilePath, "utf8"));
       await context.addCookies(cookies);
-      console.log(`Cookies loaded successfully from ${cookiesFilePath}.`);
+      logger.info(`Cookies loaded successfully from ${cookiesFilePath}.`);
     } else {
-      console.log(
+      logger.info(
         `Cookies file not found at ${cookiesFilePath}. Starting with a fresh session.`,
       );
     }
   } catch (error) {
-    console.error(`Error loading cookies from ${cookiesFilePath}:`, error);
+    logger.error(`Error loading cookies from ${cookiesFilePath}:`, error);
   }
 
-  console.log("Creating new page...");
+  logger.info("Creating new page...");
   runContext.mainPage = await context.newPage();
   runContext.browser = browser;
   runContext.context = context;
@@ -44,21 +45,21 @@ export async function saveCookies(context: BrowserContext) {
   try {
     const cookies = await context.cookies();
     fs.writeFileSync(cookiesFilePath, JSON.stringify(cookies, null, 2));
-    console.log(`Cookies saved successfully to ${cookiesFilePath}.`);
+    logger.info(`Cookies saved successfully to ${cookiesFilePath}.`);
   } catch (error) {
-    console.error(`Error saving cookies to ${cookiesFilePath}:`, error);
+    logger.error(`Error saving cookies to ${cookiesFilePath}:`, error);
   }
 }
 
 export async function cleanUp(runContext: RunContext) {
-  console.log("Script is ending. Performing cleanup...");
+  logger.info("Script is ending. Performing cleanup...");
   if (runContext.context) {
     await saveCookies(runContext.context);
   }
   if (runContext.browser?.isConnected()) {
     await runContext.browser.close();
-    console.log("Browser closed.");
+    logger.info("Browser closed.");
   } else {
-    console.log("Browser was already closed or not initialized.");
+    logger.info("Browser was already closed or not initialized.");
   }
 }

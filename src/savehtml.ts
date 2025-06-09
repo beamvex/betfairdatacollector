@@ -1,6 +1,7 @@
 import { Page } from "@playwright/test";
 import { insertRace, insertRaceData, findRace } from "./src/db/database";
 import { formatInTimeZone } from "date-fns-tz";
+import logger from "./logger";
 
 export async function saveRaceHtml(
   page: Page,
@@ -45,7 +46,7 @@ export async function saveRaceHtml(
     raw_data: html,
   });
 
-  console.log(
+  logger.info(
     `Saved ${raceName} data to PostgreSQL (Race ID: ${raceId}, Data ID: ${dataId})`,
   );
 }
