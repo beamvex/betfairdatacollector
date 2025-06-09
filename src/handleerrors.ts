@@ -22,9 +22,7 @@ export async function handleLoopError(error: unknown, runContext: RunContext) {
 
     logger.info("Recovered from error using handleError.");
   } else {
-    logger.error(
-      "Cannot recover with handleError, attempting full restart...",
-    );
+    logger.error("Cannot recover with handleError, attempting full restart...");
     if (runContext.browser?.isConnected()) {
       await runContext.browser
         .close()
