@@ -33,7 +33,7 @@ async function main() {
       await mainProcess(runContext);
     }
   } catch (error) {
-    console.error("Critical error in main execution:", error);
+    logger.error({ err: error }, "Critical error in main execution:");
   } finally {
     await cleanUp(runContext);
   }

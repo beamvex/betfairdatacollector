@@ -4,9 +4,7 @@ import * as api from "./apiServer";
 import { RunContext } from "./interfaces";
 
 jest.mock("./db/database", () => ({
-  getRaceData: jest.fn(async (id) =>
-    id === 1 ? { id: 1, html: "<div>Race 1</div>" } : null,
-  ),
+  getRaceData: jest.fn(async (id) => (id === 1 ? { id: 1, html: "<div>Race 1</div>" } : null)),
   getRacesByDay: jest.fn(async (date) =>
     date === "2025-06-09"
       ? [
@@ -28,15 +26,9 @@ jest.mock("./db/database", () => ({
 const app = express();
 app.use(express.json());
 app.get("/state", (req, res, next) => api.getState(req, res, next));
-app.get("/race-data/:id", (req, res, next) =>
-  api.getRaceDataHandler(req, res, next),
-);
-app.get("/races/:date", (req, res, next) =>
-  api.getRacesByDayHandler(req, res, next),
-);
-app.get("/race/:raceId/data", (req, res, next) =>
-  api.getRaceDataListHandler(req, res, next),
-);
+app.get("/race-data/:id", (req, res, next) => api.getRaceDataHandler(req, res, next));
+app.get("/races/:date", (req, res, next) => api.getRacesByDayHandler(req, res, next));
+app.get("/race/:raceId/data", (req, res, next) => api.getRaceDataListHandler(req, res, next));
 
 describe("apiServer", () => {
   beforeEach(() => {

@@ -1,4 +1,4 @@
-import { Browser, BrowserContext, Page } from "playwright";
+import { BrowserContext } from "playwright";
 import { RunContext } from "./interfaces";
 import { chromium } from "playwright-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
@@ -26,9 +26,7 @@ export async function setupBrowser(runContext: RunContext): Promise<void> {
       await context.addCookies(cookies);
       logger.info(`Cookies loaded successfully from ${cookiesFilePath}.`);
     } else {
-      logger.info(
-        `Cookies file not found at ${cookiesFilePath}. Starting with a fresh session.`,
-      );
+      logger.info(`Cookies file not found at ${cookiesFilePath}. Starting with a fresh session.`);
     }
   } catch (error) {
     logger.error(`Error loading cookies from ${cookiesFilePath}:`, error);

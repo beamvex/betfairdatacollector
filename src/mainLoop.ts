@@ -13,13 +13,9 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
   let { browser, context, mainPage, openPages } = handles;
 
   if (!browser || !context || !mainPage || mainPage.isClosed()) {
-    logger.info(
-      "Browser, context, or mainPage is invalid/closed, re-initializing...",
-    );
+    logger.info("Browser, context, or mainPage is invalid/closed, re-initializing...");
     if (browser && browser.isConnected()) {
-      await browser
-        .close()
-        .catch((e) => logger.error("Error closing old browser:", e));
+      await browser.close().catch((e) => logger.error("Error closing old browser:", e));
     }
     await setupBrowser(handles);
     browser = handles.browser;
@@ -31,20 +27,14 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
 
   // Ensure mainPage and context are not null after potential re-initialization for subsequent operations
   if (!mainPage) {
-    throw new Error(
-      "mainPage is null after re-initialization check. This should not happen.",
-    );
+    throw new Error("mainPage is null after re-initialization check. This should not happen.");
   }
   if (!context) {
-    throw new Error(
-      "context is null after re-initialization check. This should not happen.",
-    );
+    throw new Error("context is null after re-initialization check. This should not happen.");
   }
 
   logger.info("Navigating to race listing page...");
-  await mainPage.goto(
-    "https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339",
-  );
+  await mainPage.goto("https://www.betfair.com/exchange/plus/en/greyhound-racing-betting-4339");
 
   await acceptCookieConsent(mainPage);
   logger.info("Successfully navigated to race listing page.");
@@ -65,13 +55,7 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
   if (!browser) {
     throw new Error("Browser is null when trying to update upcoming races");
   }
-  await updateUpcomingRaces(
-    upcomingRaces,
-    openPages,
-    context!,
-    mainPage!,
-    browser,
-  );
+  await updateUpcomingRaces(upcomingRaces, openPages, context!, mainPage!, browser);
   logger.info("Finished updating upcoming races for this cycle.");
 
   logger.info("Cycle complete. Refreshing race list in 5 minutes...");

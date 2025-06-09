@@ -26,9 +26,7 @@ export async function handleLoopError(error: unknown, runContext: RunContext) {
     if (runContext.browser?.isConnected()) {
       await runContext.browser
         .close()
-        .catch((e) =>
-          logger.error("Error closing browser during full recovery:", e),
-        );
+        .catch((e) => logger.error("Error closing browser during full recovery:", e));
     }
     await setupBrowser(runContext);
     runContext.openPages = {};
@@ -37,11 +35,8 @@ export async function handleLoopError(error: unknown, runContext: RunContext) {
 }
 
 export async function handleError(
-  error: any,
-  openPages: Record<
-    string,
-    { page: Page; raceTime: Date; lastSaveTime: number }
-  >,
+  error: unknown,
+  openPages: Record<string, { page: Page; raceTime: Date; lastSaveTime: number }>,
   context: BrowserContext,
   browser: Browser,
   mainPage: Page,

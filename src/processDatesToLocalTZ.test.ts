@@ -27,8 +27,8 @@ describe("processDatesToLocalTZ", () => {
     const raceLinks: RaceLink[] = [
       { text: "", href: "/race1" },
       { text: "16:34 Romford", href: "" },
-      { text: undefined as any, href: "/race1" },
-      { text: "16:34 Romford", href: undefined as any },
+      { text: undefined as unknown as string, href: "/race1" },
+      { text: "16:34 Romford", href: undefined as unknown as string },
     ];
     const result = processDatesToLocalTZ(raceLinks);
     expect(result.length).toBe(0);

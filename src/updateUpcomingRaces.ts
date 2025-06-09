@@ -8,10 +8,7 @@ import logger from "./logger";
 
 export async function updateUpcomingRaces(
   upcomingRaces: ProcessedRaceLink[],
-  openPages: Record<
-    string,
-    { page: Page; raceTime: Date; lastSaveTime: number }
-  >,
+  openPages: Record<string, { page: Page; raceTime: Date; lastSaveTime: number }>,
   context: BrowserContext,
   mainPage: Page,
   browser: Browser,
@@ -22,10 +19,7 @@ export async function updateUpcomingRaces(
     // Remove past races and sort remaining ones
     let nextRace;
     let secondsUntilNext;
-    ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(
-      upcomingRaces,
-      currentTime,
-    ));
+    ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(upcomingRaces, currentTime));
 
     banner();
 
@@ -36,9 +30,7 @@ export async function updateUpcomingRaces(
         const raceTime = new Date(race.timestamp);
 
         const timeStr = formatInTimeZone(raceTime, "Europe/London", "HH:mm:ss");
-        const secs = Math.floor(
-          (raceTime.getTime() - currentTime.getTime()) / 1000,
-        );
+        const secs = Math.floor((raceTime.getTime() - currentTime.getTime()) / 1000);
         logger.info(
           `${String(idx + 1).padStart(2)}. ${timeStr} | ${race.text.padEnd(25)} | ${secs} seconds`,
         );
@@ -83,19 +75,14 @@ function processAndSort(upcomingRaces: ProcessedRaceLink[], currentTime: Date) {
       const fiveMinutesAgo = new Date(currentTime.getTime() - 5 * 60 * 1000);
       return raceTime.getTime() > fiveMinutesAgo.getTime();
     })
-    .sort(
-      (a, b) =>
-        new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
-    );
+    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
 
   // Find the next upcoming race (will be the first one after filtering and sorting)
   const nextRace = upcomingRaces[0];
 
   // Calculate seconds until next race
   const secondsUntilNext = nextRace
-    ? Math.floor(
-        (new Date(nextRace.timestamp).getTime() - currentTime.getTime()) / 1000,
-      )
+    ? Math.floor((new Date(nextRace.timestamp).getTime() - currentTime.getTime()) / 1000)
     : 0;
   return { nextRace, secondsUntilNext, upcomingRaces };
 }

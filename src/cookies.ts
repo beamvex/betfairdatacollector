@@ -12,9 +12,7 @@ export async function acceptCookieConsent(page: Page) {
       await page.waitForLoadState("networkidle", { timeout: 15000 });
       logger.info("Accepted cookie consent.");
     } else {
-      logger.info(
-        "Cookie consent button not found or not visible within timeout.",
-      );
+      logger.info("Cookie consent button not found or not visible within timeout.");
     }
   } catch (error) {
     logger.error(

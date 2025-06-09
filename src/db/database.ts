@@ -2,6 +2,7 @@ import { Pool } from "pg";
 import { config } from "dotenv";
 import { formatInTimeZone } from "date-fns-tz";
 import logger from "../logger";
+import { ProcessedRaceLink } from "../types";
 
 config({ path: ".env", override: true }); // Load environment variables
 
@@ -28,7 +29,7 @@ export interface Race {
   race_id?: number;
 }
 
-export async function saveProcessedRaceLinks(links: any[]): Promise<void> {
+export async function saveProcessedRaceLinks(links: ProcessedRaceLink[]): Promise<void> {
   logger.info(dbconfig);
 
   // Insert or update races
@@ -126,9 +127,7 @@ export interface RaceDataSummary {
   race_id: number;
 }
 
-export async function getRaceDataByRaceId(
-  race_id: number,
-): Promise<RaceDataSummary[]> {
+export async function getRaceDataByRaceId(race_id: number): Promise<RaceDataSummary[]> {
   const query = `
         SELECT data_id, created_at as timestamp, race_id
         FROM race_data 

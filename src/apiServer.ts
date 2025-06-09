@@ -1,4 +1,4 @@
-import express, { Request, Response, RequestHandler } from "express";
+import express, { RequestHandler } from "express";
 import { ProcessedRaceLink } from "./types";
 import { RunContext } from "./interfaces";
 import { getRaceData, getRacesByDay, getRaceDataByRaceId } from "./db/database";
@@ -37,8 +37,7 @@ export const getState: RequestHandler = (_req, res) => {
   const sanitizedState: SanitizedState = {
     browserConnected: currentState.browser?.isConnected() ?? false,
     contextValid: currentState.context !== null,
-    mainPageValid:
-      currentState.mainPage !== null && !currentState.mainPage.isClosed(),
+    mainPageValid: currentState.mainPage !== null && !currentState.mainPage.isClosed(),
     openPages: Object.entries(currentState.openPages).map(([key, value]) => ({
       id: key,
       raceTime: value.raceTime,
@@ -143,7 +142,7 @@ export const getRacesByDayHandler: RequestHandler = async (req, res) => {
             `,
               )
               .join("")}
-          </table>
+          </table> 
         </body>
         </html>
       `;

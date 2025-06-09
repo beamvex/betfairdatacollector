@@ -3,14 +3,12 @@ import { chromium } from "playwright-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import * as fs from "fs";
 import * as path from "path";
+import logger from "./logger";
 
 // Add stealth plugin
 chromium.use(StealthPlugin());
 
-export async function setup(
-  browser: Browser,
-  use: (context: BrowserContext) => Promise<void>,
-) {
+export async function setup(browser: Browser, use: (context: BrowserContext) => Promise<void>) {
   const context = await browser.newContext({
     userAgent:
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36",
@@ -24,7 +22,7 @@ export async function setup(
       await context.addCookies(cookies);
     }
   } catch (error) {
-    console.error("Error loading cookies:", error);
+    logger.error("Error loading cookies:", error);
   }
 
   await use(context);
@@ -39,5 +37,6 @@ export async function acceptCookieConsent(page: Page) {
     }
   } catch (error) {
     // Ignore any errors - button might not be present
+    logger.debug("Error accepting cookie consent:", error);
   }
 }

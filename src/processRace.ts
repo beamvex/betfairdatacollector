@@ -7,10 +7,7 @@ import logger from "./logger";
 export async function processRace(
   raceLink: ProcessedRaceLink,
   currentTime: Date,
-  openPages: Record<
-    string,
-    { page: Page; raceTime: Date; lastSaveTime: number }
-  >,
+  openPages: Record<string, { page: Page; raceTime: Date; lastSaveTime: number }>,
   context: BrowserContext,
 ) {
   const raceTime = new Date(raceLink.timestamp);
@@ -18,18 +15,12 @@ export async function processRace(
   const timeAfterRace = currentTime.getTime() - raceTime.getTime();
 
   // Open page 2 minutes before race if not already open
-  if (
-    timeUntilRace <= 120000 &&
-    timeUntilRace > -300000 &&
-    !(raceLink.text in openPages)
-  ) {
+  if (timeUntilRace <= 120000 && timeUntilRace > -300000 && !(raceLink.text in openPages)) {
     logger.info(
       `Opening race at ${raceLink.text} (${formatInTimeZone(raceTime, "Europe/London", "HH:mm:ss")})`,
     );
     const newPage = await context.newPage();
-    await newPage.goto(
-      `https://www.betfair.com/exchange/plus/${raceLink.href}`,
-    );
+    await newPage.goto(`https://www.betfair.com/exchange/plus/${raceLink.href}`);
     openPages[raceLink.text] = { page: newPage, raceTime, lastSaveTime: 0 };
   }
 

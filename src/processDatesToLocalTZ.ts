@@ -1,6 +1,6 @@
 import { RaceLink, ProcessedRaceLink } from "./types";
-import { formatInTimeZone, toZonedTime } from "date-fns-tz";
-import { set, addDays } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
+import { set } from "date-fns";
 
 export function processDatesToLocalTZ(raceLinks: RaceLink[]) {
   const processedLinks: ProcessedRaceLink[] = [];
@@ -15,14 +15,7 @@ export function processDatesToLocalTZ(raceLinks: RaceLink[]) {
     const [hours, minutes] = timeStr.split(":").map(Number);
 
     // Validate hours and minutes
-    if (
-      isNaN(hours) ||
-      isNaN(minutes) ||
-      hours < 0 ||
-      hours > 23 ||
-      minutes < 0 ||
-      minutes > 59
-    ) {
+    if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
       continue;
     }
 
