@@ -11,7 +11,7 @@ export async function handleLoopError(error: unknown, runContext: RunContext) {
       runContext.openPages,
       runContext.context,
       runContext.browser,
-      runContext.mainPage
+      runContext.mainPage,
     );
 
     runContext.openPages = errorResult.openPages;
@@ -22,13 +22,13 @@ export async function handleLoopError(error: unknown, runContext: RunContext) {
     console.log("Recovered from error using handleError.");
   } else {
     console.error(
-      "Cannot recover with handleError, attempting full restart..."
+      "Cannot recover with handleError, attempting full restart...",
     );
     if (runContext.browser?.isConnected()) {
       await runContext.browser
         .close()
         .catch((e) =>
-          console.error("Error closing browser during full recovery:", e)
+          console.error("Error closing browser during full recovery:", e),
         );
     }
     await setupBrowser(runContext);

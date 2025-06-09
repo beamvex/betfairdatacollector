@@ -12,13 +12,13 @@ export async function acceptCookieConsent(page: Page) {
       console.log("Accepted cookie consent.");
     } else {
       console.log(
-        "Cookie consent button not found or not visible within timeout."
+        "Cookie consent button not found or not visible within timeout.",
       );
     }
   } catch (error) {
     console.warn(
       "Could not accept cookie consent (this might be okay if no banner appeared):",
-      (error as Error).message
+      (error as Error).message,
     );
   }
 }

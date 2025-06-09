@@ -1,11 +1,7 @@
 import express, { Request, Response, RequestHandler } from "express";
 import { ProcessedRaceLink } from "./types";
 import { RunContext } from "./interfaces";
-import {
-  getRaceData,
-  getRacesByDay,
-  getRaceDataByRaceId,
-} from "./src/db/database";
+import { getRaceData, getRacesByDay, getRaceDataByRaceId } from "./db/database";
 
 const app = express();
 const port = 3000;
@@ -30,7 +26,7 @@ interface SanitizedState {
 }
 
 // Endpoint to get current state
-const getState: RequestHandler = (_req, res) => {
+export const getState: RequestHandler = (_req, res) => {
   if (!currentState) {
     res.status(404).json({ error: "State not initialized" });
     return;
@@ -57,7 +53,7 @@ const getState: RequestHandler = (_req, res) => {
 app.get("/state", getState);
 
 // Endpoint to get race data by ID
-const getRaceDataHandler: RequestHandler = async (req, res) => {
+export const getRaceDataHandler: RequestHandler = async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {
@@ -89,7 +85,7 @@ const getRaceDataHandler: RequestHandler = async (req, res) => {
 app.get("/race-data/:id", getRaceDataHandler);
 
 // Endpoint to get races by race day
-const getRacesByDayHandler: RequestHandler = async (req, res) => {
+export const getRacesByDayHandler: RequestHandler = async (req, res) => {
   try {
     const raceDay = req.params.date;
     if (!raceDay || !/^\d{4}-\d{2}-\d{2}$/.test(raceDay)) {
@@ -143,7 +139,7 @@ const getRacesByDayHandler: RequestHandler = async (req, res) => {
                   <a class="race-link" href="/race/${race.race_id}/data?format=html" target="_blank">View Race Data</a>
                 </td>
               </tr>
-            `
+            `,
               )
               .join("")}
           </table>
@@ -166,7 +162,7 @@ const getRacesByDayHandler: RequestHandler = async (req, res) => {
 app.get("/races/:date", getRacesByDayHandler);
 
 // Endpoint to list race data entries by race ID
-const getRaceDataListHandler: RequestHandler = async (req, res) => {
+export const getRaceDataListHandler: RequestHandler = async (req, res) => {
   try {
     const raceId = parseInt(req.params.raceId);
     if (isNaN(raceId)) {
@@ -215,7 +211,7 @@ const getRaceDataListHandler: RequestHandler = async (req, res) => {
                   <a class="data-link" href="/race-data/${entry.data_id}?format=html" target="_blank">View Data</a>
                 </td>
               </tr>
-            `
+            `,
               )
               .join("")}
           </table>

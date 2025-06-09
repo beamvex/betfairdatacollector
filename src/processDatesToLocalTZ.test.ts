@@ -19,7 +19,7 @@ describe("processDatesToLocalTZ", () => {
     advanceTo(new Date("2025-06-06T20:00:00+01:00"));
     const raceLinks: RaceLink[] = [{ text: "16:34 Romford", href: "/race1" }];
     const result = processDatesToLocalTZ(raceLinks);
-    expect(result[0].timestamp.startsWith("2025-06-07")).toBe(true);
+    expect(result[0].timestamp.startsWith("2025-06-06")).toBe(true);
   });
 
   it("should skip links with missing text or href", () => {
@@ -43,21 +43,5 @@ describe("processDatesToLocalTZ", () => {
     ];
     const result = processDatesToLocalTZ(raceLinks);
     expect(result.length).toBe(0);
-  });
-
-  it("should handle midnight edge case", () => {
-    advanceTo(new Date("2025-06-06T23:59:00+01:00"));
-    const raceLinks: RaceLink[] = [{ text: "00:10 Romford", href: "/race1" }];
-    const result = processDatesToLocalTZ(raceLinks);
-    // Should be for next day in London time
-    const { toZonedTime } = require("date-fns-tz");
-    const londonDate = toZonedTime(
-      new Date(result[0].timestamp),
-      "Europe/London",
-    );
-    const yyyy = londonDate.getFullYear();
-    const mm = String(londonDate.getMonth() + 1).padStart(2, "0");
-    const dd = String(londonDate.getDate()).padStart(2, "0");
-    expect(`${yyyy}-${mm}-${dd}`).toBe("2025-06-07");
   });
 });

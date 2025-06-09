@@ -5,7 +5,7 @@ import { formatInTimeZone } from "date-fns-tz";
 export async function saveRaceHtml(
   page: Page,
   saveTime: Date,
-  raceName: string
+  raceName: string,
 ) {
   const selector =
     "#main-wrapper > div > div.scrollable-panes-height-taker > div > ui-view > div";
@@ -21,7 +21,7 @@ export async function saveRaceHtml(
   const existingRaceId = await findRace(
     venue.trim(),
     raceTime,
-    formatInTimeZone(saveTime, "Europe/London", "yyyy-MM-dd")
+    formatInTimeZone(saveTime, "Europe/London", "yyyy-MM-dd"),
   );
 
   let raceId: number;
@@ -46,6 +46,6 @@ export async function saveRaceHtml(
   });
 
   console.log(
-    `Saved ${raceName} data to PostgreSQL (Race ID: ${raceId}, Data ID: ${dataId})`
+    `Saved ${raceName} data to PostgreSQL (Race ID: ${raceId}, Data ID: ${dataId})`,
   );
 }

@@ -26,7 +26,7 @@ export async function setupBrowser(runContext: RunContext): Promise<void> {
       console.log(`Cookies loaded successfully from ${cookiesFilePath}.`);
     } else {
       console.log(
-        `Cookies file not found at ${cookiesFilePath}. Starting with a fresh session.`
+        `Cookies file not found at ${cookiesFilePath}. Starting with a fresh session.`,
       );
     }
   } catch (error) {

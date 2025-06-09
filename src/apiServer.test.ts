@@ -1,0 +1,98 @@
+import request from "supertest";
+import express from "express";
+import * as api from "./apiServer";
+
+jest.mock("./db/database", () => ({
+  getRaceData: jest.fn(async (id) =>
+    id === 1 ? { id: 1, html: "<div>Race 1</div>" } : null,
+  ),
+  getRacesByDay: jest.fn(async (date) =>
+    date === "2025-06-09"
+      ? [
+          {
+            race_id: 1,
+            race_time: "12:00",
+            venue: "Venue",
+            race_name: "RaceName",
+            race_type: "Type",
+          },
+        ]
+      : [],
+  ),
+  getRaceDataByRaceId: jest.fn(async (raceId) =>
+    raceId === 1 ? [{ data_id: 101, timestamp: Date.now() }] : [],
+  ),
+}));
+
+const app = express();
+app.use(express.json());
+app.get("/state", (req, res, next) => api.getState(req, res, next));
+app.get("/race-data/:id", (req, res, next) =>
+  api.getRaceDataHandler(req, res, next),
+);
+app.get("/races/:date", (req, res, next) =>
+  api.getRacesByDayHandler(req, res, next),
+);
+app.get("/race/:raceId/data", (req, res, next) =>
+  api.getRaceDataListHandler(req, res, next),
+);
+
+describe("apiServer", () => {
+  beforeEach(() => {
+    api.updateApiState({
+      browser: { isConnected: () => true },
+      context: {},
+      mainPage: { isClosed: () => false },
+      openPages: {
+        race1: {
+          page: { isClosed: () => false },
+          raceTime: new Date(),
+          lastSaveTime: 123,
+        },
+      },
+      upcomingRaces: [
+        {
+          text: "16:34 Romford",
+          href: "/race1",
+          timestamp: new Date().toISOString(),
+        },
+      ],
+    } as any);
+  });
+
+  it("GET /state returns sanitized state", async () => {
+    const res = await request(app).get("/state");
+    expect(res.status).toBe(200);
+    expect(res.body.browserConnected).toBe(true);
+    expect(Array.isArray(res.body.openPages)).toBe(true);
+    expect(Array.isArray(res.body.upcomingRaces)).toBe(true);
+  });
+
+  it("GET /race-data/:id returns race data", async () => {
+    const res = await request(app).get("/race-data/1");
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(1);
+  });
+
+  it("GET /race-data/:id returns 404 for missing", async () => {
+    const res = await request(app).get("/race-data/999");
+    expect(res.status).toBe(404);
+  });
+
+  it("GET /races/:date returns races", async () => {
+    const res = await request(app).get("/races/2025-06-09");
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.races)).toBe(true);
+  });
+
+  it("GET /race/:raceId/data returns data entries", async () => {
+    const res = await request(app).get("/race/1/data");
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.entries)).toBe(true);
+  });
+
+  it("GET /race/:raceId/data returns 400 for invalid id", async () => {
+    const res = await request(app).get("/race/abc/data");
+    expect(res.status).toBe(400);
+  });
+});

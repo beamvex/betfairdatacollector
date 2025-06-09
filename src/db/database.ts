@@ -87,7 +87,7 @@ export async function insertRaceData(raceData: RaceData): Promise<number> {
 export async function findRace(
   venue: string,
   race_time: string,
-  race_day: string
+  race_day: string,
 ): Promise<number | null> {
   const query = `
         SELECT race_id FROM races 
@@ -99,7 +99,7 @@ export async function findRace(
 }
 
 export async function getRaceData(
-  data_id: number
+  data_id: number,
 ): Promise<{ html: string; timestamp: Date } | null> {
   const query = `
         SELECT raw_data as html, created_at as timestamp 
@@ -125,7 +125,9 @@ export interface RaceDataSummary {
   race_id: number;
 }
 
-export async function getRaceDataByRaceId(race_id: number): Promise<RaceDataSummary[]> {
+export async function getRaceDataByRaceId(
+  race_id: number,
+): Promise<RaceDataSummary[]> {
   const query = `
         SELECT data_id, created_at as timestamp, race_id
         FROM race_data 
