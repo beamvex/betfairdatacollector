@@ -4,8 +4,15 @@ import { RunContext } from "./interfaces";
 import { getRaceData, getRacesByDay, getRaceDataByRaceId } from "./db/database";
 import logger from "./logger";
 
+import { create } from "express-handlebars";
+
 const app = express();
 const port = 3000;
+
+const hbs = create({ extname: ".handlebars" });
+app.engine("handlebars", hbs.engine);
+app.set("view engine", "handlebars");
+app.set("views", __dirname + "/../views");
 
 let currentState: RunContext | null = null;
 
@@ -101,52 +108,7 @@ export const getRacesByDayHandler: RequestHandler = async (req, res) => {
     const wantsHtml = req.query.format === "html" || req.accepts("html");
 
     if (wantsHtml) {
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>Races for ${raceDay}</title>
-          <style>
-            body { font-family: Arial, sans-serif; margin: 20px; }
-            table { border-collapse: collapse; width: 100%; }
-            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            th { background-color: #f2f2f2; }
-            tr:nth-child(even) { background-color: #f9f9f9; }
-            tr:hover { background-color: #f5f5f5; }
-            .race-link { color: #0066cc; text-decoration: none; }
-            .race-link:hover { text-decoration: underline; }
-          </style>
-        </head>
-        <body>
-          <h1>Races for ${raceDay}</h1>
-          <table>
-            <tr>
-              <th>Time</th>
-              <th>Venue</th>
-              <th>Race Name</th>
-              <th>Type</th>
-              <th>Actions</th>
-            </tr>
-            ${races
-              .map(
-                (race) => `
-              <tr>
-                <td>${race.race_time}</td>
-                <td>${race.venue}</td>
-                <td>${race.race_name}</td>
-                <td>${race.race_type}</td>
-                <td>
-                  <a class="race-link" href="/race/${race.race_id}/data?format=html" target="_blank">View Race Data</a>
-                </td>
-              </tr>
-            `,
-              )
-              .join("")}
-          </table> 
-        </body>
-        </html>
-      `;
-      res.type("html").send(htmlContent);
+      res.render("racesByDay", { date: raceDay, races });
     } else {
       res.json({
         date: raceDay,
@@ -176,49 +138,12 @@ export const getRaceDataListHandler: RequestHandler = async (req, res) => {
     const wantsHtml = req.query.format === "html" || req.accepts("html");
 
     if (wantsHtml) {
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>Race Data Entries for Race ${raceId}</title>
-          <style>
-            body { font-family: Arial, sans-serif; margin: 20px; }
-            table { border-collapse: collapse; width: 100%; }
-            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            th { background-color: #f2f2f2; }
-            tr:nth-child(even) { background-color: #f9f9f9; }
-            tr:hover { background-color: #f5f5f5; }
-            .data-link { color: #0066cc; text-decoration: none; }
-            .data-link:hover { text-decoration: underline; }
-          </style>
-        </head>
-        <body>
-          <h1>Race Data Entries for Race ${raceId}</h1>
-          <p>Total entries: ${dataEntries.length}</p>
-          <table>
-            <tr>
-              <th>Data ID</th>
-              <th>Timestamp</th>
-              <th>Actions</th>
-            </tr>
-            ${dataEntries
-              .map(
-                (entry) => `
-              <tr>
-                <td>${entry.data_id}</td>
-                <td>${new Date(entry.timestamp).toLocaleString()}</td>
-                <td>
-                  <a class="data-link" href="/race-data/${entry.data_id}?format=html" target="_blank">View Data</a>
-                </td>
-              </tr>
-            `,
-              )
-              .join("")}
-          </table>
-        </body>
-        </html>
-      `;
-      res.type("html").send(htmlContent);
+      // Format timestamps for display in the template
+      const formattedEntries = dataEntries.map((entry) => ({
+        ...entry,
+        timestamp: new Date(entry.timestamp).toLocaleString(),
+      }));
+      res.render("raceDataEntries", { race_id: raceId, entries: formattedEntries });
     } else {
       res.json({
         race_id: raceId,
