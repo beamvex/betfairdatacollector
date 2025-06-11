@@ -19,7 +19,7 @@ describe("getRaces", () => {
     // Create mock page with required methods
     mockPage = {
       waitForSelector: jest.fn().mockResolvedValue(undefined),
-      evaluate: jest.fn(),
+      evaluate: jest.fn().mockImplementation((fn: () => unknown) => Promise.resolve(fn())),
     } as unknown as jest.Mocked<Page>;
   });
 
@@ -31,7 +31,7 @@ describe("getRaces", () => {
     ];
 
     // Mock the evaluate function to simulate DOM operations
-    mockPage.evaluate.mockImplementation((callback) => {
+    (mockPage.evaluate as jest.Mock).mockImplementation((pageFunction: () => unknown) => {
       // Create mock DOM elements
       const mockElements = mockLinks.map((link) => ({
         getAttribute: (attr: string) => (attr === "href" ? link.href : null),
@@ -44,7 +44,7 @@ describe("getRaces", () => {
       } as unknown as Document;
 
       // Execute the callback that was passed to evaluate
-      return callback();
+      return Promise.resolve(pageFunction());
     });
 
     const result = await getRaces(mockPage);
@@ -78,7 +78,7 @@ describe("getRaces", () => {
       { href: "/race/789", textContent: "" }, // Empty text
     ];
 
-    mockPage.evaluate.mockImplementation((callback) => {
+    (mockPage.evaluate as jest.Mock).mockImplementation((pageFunction: () => unknown) => {
       const mockElements = mockLinks.map((link) => ({
         getAttribute: (attr: string) => (attr === "href" ? link.href : null),
         textContent: link.textContent,
@@ -88,7 +88,7 @@ describe("getRaces", () => {
         querySelectorAll: () => mockElements,
       } as unknown as Document;
 
-      return callback();
+      return Promise.resolve(pageFunction());
     });
 
     const result = await getRaces(mockPage);
@@ -109,12 +109,12 @@ describe("getRaces", () => {
 
   it("returns empty array when no links found", async () => {
     // Mock evaluate to return empty NodeList
-    mockPage.evaluate.mockImplementation((callback) => {
+    (mockPage.evaluate as jest.Mock).mockImplementation((pageFunction: () => unknown) => {
       global.document = {
         querySelectorAll: () => [],
       } as unknown as Document;
 
-      return callback();
+      return Promise.resolve(pageFunction());
     });
 
     const result = await getRaces(mockPage);
