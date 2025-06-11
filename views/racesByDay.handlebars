@@ -1,39 +1,21 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Races for {{date}}</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    th { background-color: #f2f2f2; }
-    tr:nth-child(even) { background-color: #f9f9f9; }
-    tr:hover { background-color: #f5f5f5; }
-    .race-link { color: #0066cc; text-decoration: none; }
-    .race-link:hover { text-decoration: underline; }
-  </style>
-</head>
-<body>
-  <h1>Races for {{date}}</h1>
-  <table>
-    <tr>
-      <th>Time</th>
-      <th>Venue</th>
-      <th>Race Name</th>
-      <th>Type</th>
-      <th>Actions</th>
-    </tr>
-    {{#each races}}
-    <tr>
-      <td>{{race_time}}</td>
-      <td>{{venue}}</td>
-      <td>{{race_name}}</td>
-      <td>{{race_type}}</td>
-      <td>
-        <a class="race-link" href="/race/{{race_id}}/data?format=html" target="_blank">View Race Data</a>
-      </td>
-    </tr>
-    {{/each}}
-  </table>
-</body>
-</html>
+<h1>Races for {{date}}</h1>
+<table>
+  <tr>
+    <th>Time</th>
+    <th>Venue</th>
+    <th>Race Name</th>
+    <th>Type</th>
+    <th>Actions</th>
+  </tr>
+  {{#each races}}
+  <tr>
+    <td>{{race_time}}</td>
+    <td>{{venue}}</td>
+    <td>{{race_name}}</td>
+    <td>{{race_type}}</td>
+    <td>
+      <a class="race-link" href="/race/{{race_id}}/data?format=html" target="_blank">View Race Data</a>
+    </td>
+  </tr>
+  {{/each}}
+</table>

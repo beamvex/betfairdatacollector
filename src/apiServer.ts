@@ -61,9 +61,14 @@ app.get("/state", getState);
 
 // Endpoint to get race data by ID
 export const getRaceDataHandler: RequestHandler = async (req, res) => {
+  logger.info(
+    { params: req.params, query: req.query, accepts: req.accepts() },
+    "Handling getRaceData request",
+  );
   try {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {
+      logger.warn({ id: req.params.id }, "Invalid race ID format");
       res.status(400).json({ error: "Invalid ID format" });
       return;
     }
@@ -93,9 +98,14 @@ app.get("/race-data/:id", getRaceDataHandler);
 
 // Endpoint to get races by race day
 export const getRacesByDayHandler: RequestHandler = async (req, res) => {
+  logger.info(
+    { params: req.params, query: req.query, accepts: req.accepts() },
+    "Handling getRacesByDay request",
+  );
   try {
     const raceDay = req.params.date;
     if (!raceDay || !/^\d{4}-\d{2}-\d{2}$/.test(raceDay)) {
+      logger.warn({ date: raceDay }, "Invalid date format");
       res.status(400).json({
         error: "Invalid date format. Use YYYY-MM-DD format.",
       });
@@ -108,7 +118,20 @@ export const getRacesByDayHandler: RequestHandler = async (req, res) => {
     const wantsHtml = req.query.format === "html" || req.accepts("html");
 
     if (wantsHtml) {
-      res.render("racesByDay", { date: raceDay, races });
+      logger.info(
+        {
+          template: "racesByDay",
+          viewsPath: app.get("views"),
+          date: raceDay,
+          raceCount: races.length,
+        },
+        "Rendering HTML template",
+      );
+      res.render("racesByDay", {
+        title: `Races for ${raceDay}`,
+        date: raceDay,
+        races,
+      });
     } else {
       res.json({
         date: raceDay,
@@ -125,9 +148,14 @@ app.get("/races/:date", getRacesByDayHandler);
 
 // Endpoint to list race data entries by race ID
 export const getRaceDataListHandler: RequestHandler = async (req, res) => {
+  logger.info(
+    { params: req.params, query: req.query, accepts: req.accepts() },
+    "Handling getRaceDataList request",
+  );
   try {
     const raceId = parseInt(req.params.raceId);
     if (isNaN(raceId)) {
+      logger.warn({ raceId: req.params.raceId }, "Invalid race ID format");
       res.status(400).json({ error: "Invalid race ID format" });
       return;
     }
@@ -138,12 +166,25 @@ export const getRaceDataListHandler: RequestHandler = async (req, res) => {
     const wantsHtml = req.query.format === "html" || req.accepts("html");
 
     if (wantsHtml) {
+      logger.info(
+        {
+          template: "raceDataEntries",
+          viewsPath: app.get("views"),
+          raceId,
+          entryCount: dataEntries.length,
+        },
+        "Rendering HTML template",
+      );
       // Format timestamps for display in the template
       const formattedEntries = dataEntries.map((entry) => ({
         ...entry,
         timestamp: new Date(entry.timestamp).toLocaleString(),
       }));
-      res.render("raceDataEntries", { race_id: raceId, entries: formattedEntries });
+      res.render("raceDataEntries", {
+        title: `Race Data Entries for Race ${raceId}`,
+        race_id: raceId,
+        entries: formattedEntries,
+      });
     } else {
       res.json({
         race_id: raceId,
@@ -166,6 +207,14 @@ export function updateApiState(state: RunContext) {
 // Function to start the API server
 export function startApiServer() {
   return new Promise<void>((resolve) => {
+    logger.info(
+      {
+        viewEngine: app.get("view engine"),
+        viewsPath: app.get("views"),
+        handlebarsExtname: hbs.extname,
+      },
+      "Starting API server with configuration",
+    );
     app.listen(port, () => {
       logger.info(`API server listening at http://localhost:${port}`);
       resolve();

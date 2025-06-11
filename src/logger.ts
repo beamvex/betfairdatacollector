@@ -6,7 +6,7 @@ const logger = pino({
     process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "test"
       ? {
           target: "pino-pretty",
-          options: { colorize: true },
+          options: { colorize: true, translateTime: "HH:MM:ss", ignore: "pid,hostname" },
         }
       : undefined,
 });

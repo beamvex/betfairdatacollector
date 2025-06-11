@@ -2,7 +2,7 @@
 
 set -e
 
-npm i 
+npm i --no-audit --no-fund --prefer-offline
 
 npx -y playwright install
 
