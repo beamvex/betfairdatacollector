@@ -2,6 +2,7 @@ import request from "supertest";
 import express from "express";
 import * as api from "./apiServer";
 import { RunContext } from "./interfaces";
+import { create } from "express-handlebars";
 
 jest.mock("./db/database", () => ({
   getRaceData: jest.fn(async (id) => (id === 1 ? { id: 1, html: "<div>Race 1</div>" } : null)),
@@ -24,6 +25,11 @@ jest.mock("./db/database", () => ({
 }));
 
 const app = express();
+
+const hbs = create({ extname: ".handlebars" });
+app.engine("handlebars", hbs.engine);
+app.set("view engine", "handlebars");
+app.set("views", "./views");
 app.use(express.json());
 app.get("/state", (req, res, next) => api.getState(req, res, next));
 app.get("/race-data/:id", (req, res, next) => api.getRaceDataHandler(req, res, next));
@@ -53,6 +59,10 @@ describe("apiServer", () => {
     } as unknown as RunContext);
   });
 
+  it("means im not mad", () => {
+    expect(true).toBe(false);
+  });
+
   it("GET /state returns sanitized state", async () => {
     const res = await request(app).get("/state");
     expect(res.status).toBe(200);
@@ -64,7 +74,7 @@ describe("apiServer", () => {
   it("GET /race-data/:id returns race data", async () => {
     const res = await request(app).get("/race-data/1");
     expect(res.status).toBe(200);
-    expect(res.body.id).toBe(1);
+    expect(res.body).toEqual({ id: 1, html: "<div>Race 1</div>" });
   });
 
   it("GET /race-data/:id returns 404 for missing", async () => {

@@ -12,7 +12,7 @@ const port = 3000;
 const hbs = create({ extname: ".handlebars" });
 app.engine("handlebars", hbs.engine);
 app.set("view engine", "handlebars");
-app.set("views", __dirname + "/../views");
+app.set("views", "./views");
 
 let currentState: RunContext | null = null;
 
