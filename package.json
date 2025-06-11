@@ -2,7 +2,10 @@
   "name": "datacollector",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "lint": "eslint src/ --max-warnings=0",
+    "test": "jest"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

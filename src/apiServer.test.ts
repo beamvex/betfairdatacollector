@@ -59,10 +59,6 @@ describe("apiServer", () => {
     } as unknown as RunContext);
   });
 
-  it("means im not mad", () => {
-    expect(true).toBe(false);
-  });
-  /*
   it("GET /state returns sanitized state", async () => {
     const res = await request(app).get("/state");
     expect(res.status).toBe(200);
@@ -72,7 +68,7 @@ describe("apiServer", () => {
   });
 
   it("GET /race-data/:id returns race data", async () => {
-    const res = await request(app).get("/race-data/1");
+    const res = await request(app).get("/race-data/1").set("Accept", "application/json");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ id: 1, html: "<div>Race 1</div>" });
   });
@@ -83,11 +79,11 @@ describe("apiServer", () => {
   });
 
   it("GET /races/:date returns races", async () => {
-    const res = await request(app).get("/races/2025-06-09");
+    const res = await request(app).get("/races/2025-06-09").set("Accept", "application/json");
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body.races)).toBe(true);
   });
-*/
+
   it("GET /race/:raceId/data returns HTML by default", async () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date("2025-06-11T20:39:40"));
@@ -104,10 +100,9 @@ describe("apiServer", () => {
       entries: [{ data_id: 101, timestamp: expect.any(Number) }],
     });
   });
-  /*
+
   it("GET /race/:raceId/data returns 400 for invalid id", async () => {
     const res = await request(app).get("/race/abc/data");
     expect(res.status).toBe(400);
   });
-  */
 });
