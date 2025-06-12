@@ -68,7 +68,7 @@ export async function updateUpcomingRaces(
   }
   return upcomingRaces;
 }
-function processAndSort(upcomingRaces: ProcessedRaceLink[], currentTime: Date) {
+export function processAndSort(upcomingRaces: ProcessedRaceLink[], currentTime: Date) {
   upcomingRaces = upcomingRaces
     .filter((race) => {
       const raceTime = new Date(race.timestamp);
