@@ -22,5 +22,5 @@ export const banner = () => {
       "  ======================================  " +
       ansi.style.reset,
   );
-  logger.info();
+  logger.info("Printing table...");
 };

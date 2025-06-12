@@ -6,8 +6,23 @@ import { updateUpcomingRaces } from "./updateUpcomingRaces";
 import { acceptCookieConsent } from "./cookies";
 
 import { RunContext } from "./interfaces";
+import { Page } from "@playwright/test";
 import { reinitializeBrowserIfNeeded } from "./browser";
 import logger from "./logger";
+
+export async function getUpcomingRaces(mainPage: Page): Promise<ProcessedRaceLink[]> {
+  const raceLinks: RaceLink[] = await getRaces(mainPage);
+  logger.info(`Found ${raceLinks.length} raw race links.`);
+
+  const processedLinks: ProcessedRaceLink[] = processDatesToLocalTZ(raceLinks);
+  logger.info(`Processed ${processedLinks.length} race links.`);
+
+  // Save processed links to database
+  await saveProcessedRaceLinks(processedLinks);
+  logger.info(`Saved ${processedLinks.length} race links to database`);
+
+  return [...processedLinks];
+}
 
 export async function runCycle(handles: RunContext): Promise<RunContext> {
   let { browser, context, mainPage, openPages } = handles;
@@ -32,17 +47,7 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
   await acceptCookieConsent(mainPage);
   logger.info("Successfully navigated to race listing page.");
 
-  const raceLinks: RaceLink[] = await getRaces(mainPage);
-  logger.info(`Found ${raceLinks.length} raw race links.`);
-
-  const processedLinks: ProcessedRaceLink[] = processDatesToLocalTZ(raceLinks);
-  logger.info(`Processed ${processedLinks.length} race links.`);
-
-  // Save processed links to database
-  await saveProcessedRaceLinks(processedLinks);
-  logger.info(`Saved ${processedLinks.length} race links to database`);
-
-  let upcomingRaces: ProcessedRaceLink[] = [...processedLinks];
+  const upcomingRaces = await getUpcomingRaces(mainPage);
 
   logger.info("Updating upcoming races...");
   if (!browser) {

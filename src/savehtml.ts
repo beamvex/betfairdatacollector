@@ -1,5 +1,5 @@
 import { Page } from "@playwright/test";
-import { insertRace, insertRaceData, findRace } from "./src/db/database";
+import { insertRace, insertRaceData, findRace } from "./db/database";
 import { formatInTimeZone } from "date-fns-tz";
 import logger from "./logger";
 
