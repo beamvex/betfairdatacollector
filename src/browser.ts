@@ -38,6 +38,20 @@ export async function setupBrowser(runContext: RunContext): Promise<void> {
   runContext.context = context;
 }
 
+export async function reinitializeBrowserIfNeeded(runContext: RunContext): Promise<void> {
+  const { browser, context, mainPage } = runContext;
+
+  if (!browser || !context || !mainPage || mainPage.isClosed()) {
+    logger.info("Browser, context, or mainPage is invalid/closed, re-initializing...");
+    if (browser && browser.isConnected()) {
+      await browser.close().catch((e) => logger.error("Error closing old browser:", e));
+    }
+    await setupBrowser(runContext);
+    runContext.openPages = {}; // Reset open pages
+    logger.info("Re-initialization complete.");
+  }
+}
+
 export async function saveCookies(context: BrowserContext) {
   const cookiesFilePath = path.join(__dirname, "cookies.json");
   try {

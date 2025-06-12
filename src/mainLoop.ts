@@ -6,24 +6,17 @@ import { updateUpcomingRaces } from "./updateUpcomingRaces";
 import { acceptCookieConsent } from "./cookies";
 
 import { RunContext } from "./interfaces";
-import { setupBrowser } from "./browser";
+import { reinitializeBrowserIfNeeded } from "./browser";
 import logger from "./logger";
 
 export async function runCycle(handles: RunContext): Promise<RunContext> {
   let { browser, context, mainPage, openPages } = handles;
 
-  if (!browser || !context || !mainPage || mainPage.isClosed()) {
-    logger.info("Browser, context, or mainPage is invalid/closed, re-initializing...");
-    if (browser && browser.isConnected()) {
-      await browser.close().catch((e) => logger.error("Error closing old browser:", e));
-    }
-    await setupBrowser(handles);
-    browser = handles.browser;
-    context = handles.context;
-    mainPage = handles.mainPage;
-    openPages = {}; // Reset open pages
-    logger.info("Re-initialization complete.");
-  }
+  await reinitializeBrowserIfNeeded(handles);
+  browser = handles.browser;
+  context = handles.context;
+  mainPage = handles.mainPage;
+  openPages = handles.openPages;
 
   // Ensure mainPage and context are not null after potential re-initialization for subsequent operations
   if (!mainPage) {

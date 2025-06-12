@@ -1,4 +1,4 @@
-import { setupBrowser, saveCookies, cleanUp } from "./browser";
+import { setupBrowser, saveCookies, cleanUp, reinitializeBrowserIfNeeded } from "./browser";
 import * as fs from "fs";
 import * as path from "path";
 import logger from "./logger";
@@ -28,7 +28,7 @@ jest.mock("playwright-extra", () => ({
 }));
 jest.mock("puppeteer-extra-plugin-stealth", () => jest.fn());
 
-describe("browser.ts", () => {
+describe("setupBrowser", () => {
   let runContext: RunContext;
   let cookiesFilePath: string;
 
@@ -180,5 +180,109 @@ describe("browser.ts", () => {
       expect(fs.writeFileSync).not.toHaveBeenCalled();
       expect(logger.info).toHaveBeenCalledWith("Script is ending. Performing cleanup...");
     });
+  });
+});
+
+describe("reinitializeBrowserIfNeeded", () => {
+  let mockBrowser: jest.Mocked<Browser>;
+  let mockContext: jest.Mocked<BrowserContext>;
+  let mockPage: jest.Mocked<import("playwright").Page>;
+  let runContext: RunContext;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    mockBrowser = {
+      isConnected: jest.fn().mockReturnValue(true),
+      close: jest.fn().mockResolvedValue(undefined),
+      newContext: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<Browser>;
+
+    mockContext = {
+      close: jest.fn().mockResolvedValue(undefined),
+      newPage: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<BrowserContext>;
+
+    mockPage = {
+      isClosed: jest.fn().mockReturnValue(false),
+      close: jest.fn().mockResolvedValue(undefined),
+    } as unknown as jest.Mocked<import("playwright").Page>;
+
+    runContext = {
+      browser: mockBrowser,
+      context: mockContext,
+      mainPage: mockPage,
+      openPages: {
+        race1: {
+          page: mockPage,
+          raceTime: new Date(),
+          lastSaveTime: Date.now(),
+        },
+      },
+      upcomingRaces: [],
+    };
+  });
+
+  it("does not reinitialize when browser, context, and mainPage are valid", async () => {
+    await reinitializeBrowserIfNeeded(runContext);
+
+    expect(mockBrowser.close).not.toHaveBeenCalled();
+    expect(logger.info).not.toHaveBeenCalledWith(
+      "Browser, context, or mainPage is invalid/closed, re-initializing...",
+    );
+  });
+
+  it("reinitializes when browser is null", async () => {
+    runContext.browser = null;
+
+    await reinitializeBrowserIfNeeded(runContext);
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "Browser, context, or mainPage is invalid/closed, re-initializing...",
+    );
+    expect(runContext.openPages).toEqual({});
+  });
+
+  it("reinitializes when context is null", async () => {
+    runContext.context = null;
+
+    await reinitializeBrowserIfNeeded(runContext);
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "Browser, context, or mainPage is invalid/closed, re-initializing...",
+    );
+    expect(runContext.openPages).toEqual({});
+  });
+
+  it("reinitializes when mainPage is null", async () => {
+    runContext.mainPage = null;
+
+    await reinitializeBrowserIfNeeded(runContext);
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "Browser, context, or mainPage is invalid/closed, re-initializing...",
+    );
+    expect(runContext.openPages).toEqual({});
+  });
+
+  it("reinitializes when mainPage is closed", async () => {
+    mockPage.isClosed.mockReturnValue(true);
+
+    await reinitializeBrowserIfNeeded(runContext);
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "Browser, context, or mainPage is invalid/closed, re-initializing...",
+    );
+    expect(runContext.openPages).toEqual({});
+  });
+
+  it("handles error during browser close", async () => {
+    runContext.mainPage = null;
+    mockBrowser.close.mockRejectedValue(new Error("Close failed"));
+
+    await reinitializeBrowserIfNeeded(runContext);
+
+    expect(logger.error).toHaveBeenCalledWith("Error closing old browser:", expect.any(Error));
+    expect(runContext.openPages).toEqual({});
   });
 });
