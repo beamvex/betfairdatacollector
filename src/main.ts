@@ -1,15 +1,12 @@
 import { runCycle } from "./mainLoop";
 import { startApiServer } from "./apiServer";
 import { handleLoopError } from "./handleerrors";
-import { banner } from "./tuitools";
 import { RunContext } from "./interfaces";
 import { setupBrowser, cleanUp } from "./browser";
 import logger from "./logger";
 
 async function mainProcess(runContext: RunContext) {
   try {
-    banner();
-
     await runCycle(runContext);
   } catch (error) {
     await handleLoopError(error, runContext);

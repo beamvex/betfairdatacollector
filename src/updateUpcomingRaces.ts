@@ -21,9 +21,8 @@ export async function updateUpcomingRaces(
     let secondsUntilNext;
     ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(upcomingRaces, currentTime));
 
-    banner();
-
     // Display the first 5 upcoming races
+    banner("Race Update");
     if (upcomingRaces.length > 0) {
       logger.info("Upcoming races:");
       upcomingRaces.slice(0, 5).forEach((race, idx) => {
@@ -37,6 +36,7 @@ export async function updateUpcomingRaces(
       });
     } else {
       logger.info("No upcoming races");
+      return upcomingRaces;
     }
 
     logger.info(
@@ -68,6 +68,7 @@ export async function updateUpcomingRaces(
   }
   return upcomingRaces;
 }
+
 export function processAndSort(upcomingRaces: ProcessedRaceLink[], currentTime: Date) {
   upcomingRaces = upcomingRaces
     .filter((race) => {

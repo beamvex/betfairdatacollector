@@ -169,9 +169,10 @@ describe("updateUpcomingRaces", () => {
       throw new Error("Stop test");
     });
 
-    await expect(
-      updateUpcomingRaces([], openPages, mockContext, mockPage, mockBrowser),
-    ).rejects.toThrow("Stop test");
+    const result = await updateUpcomingRaces([], openPages, mockContext, mockPage, mockBrowser);
+    expect(result).toEqual([]);
+    expect(banner).toHaveBeenCalled();
+    expect(logger.info).toHaveBeenCalledWith("No upcoming races");
 
     expect(logger.info).toHaveBeenCalledWith("No upcoming races");
     expect(processRace).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import { Pool, QueryResult } from "pg";
 import { ProcessedRaceLink } from "../types";
 import {
   saveProcessedRaceLinks,
@@ -13,11 +13,22 @@ import {
 // Mock pg Pool
 jest.mock("pg", () => {
   const mockPool = {
-    query: jest.fn(),
+    query: jest.fn() as jest.Mock<Promise<QueryResult<Record<string, unknown>>>, unknown[]>,
     end: jest.fn(),
   };
   return { Pool: jest.fn(() => mockPool) };
 });
+
+// Helper function to create mock query result
+function createMockQueryResult<T extends Record<string, unknown>>(rows: T[]): QueryResult<T> {
+  return {
+    rows,
+    command: "",
+    rowCount: rows.length,
+    oid: 0,
+    fields: [],
+  };
+}
 
 // Mock environment variables
 process.env.POSTGRES_USER = "testuser";
@@ -27,11 +38,11 @@ process.env.POSTGRES_PASSWORD = "testpass";
 process.env.POSTGRES_PORT = "5432";
 
 describe("Database Operations", () => {
-  let pool: jest.Mocked<Pool>;
+  let pool: Pool & { query: jest.Mock<Promise<QueryResult<Record<string, unknown>>>, unknown[]> };
 
   beforeEach(() => {
     jest.clearAllMocks();
-    pool = new Pool() as jest.Mocked<Pool>;
+    pool = new Pool() as Pool & { query: jest.Mock };
   });
 
   describe("saveProcessedRaceLinks", () => {
@@ -41,7 +52,7 @@ describe("Database Operations", () => {
         { href: "/race/456", text: "Race 2", timestamp: "2025-06-13T11:00:00Z" },
       ];
 
-      pool.query.mockResolvedValue({ rows: [{ race_id: 1 }] });
+      pool.query.mockResolvedValue(createMockQueryResult([{ race_id: 1 }]));
 
       await saveProcessedRaceLinks(mockLinks);
 
@@ -75,7 +86,7 @@ describe("Database Operations", () => {
         race_type: "greyhound",
       };
 
-      pool.query.mockResolvedValue({ rows: [{ race_id: 1 }] });
+      pool.query.mockResolvedValue(createMockQueryResult([{ race_id: 1 }]));
 
       const result = await insertRace(mockRace);
 
@@ -96,7 +107,7 @@ describe("Database Operations", () => {
         race_type: "greyhound",
       };
 
-      pool.query.mockResolvedValue({ rows: [{ race_id: 1 }] });
+      pool.query.mockResolvedValue(createMockQueryResult([{ race_id: 1 }]));
 
       const result = await insertRace(mockRace);
 
@@ -115,7 +126,7 @@ describe("Database Operations", () => {
         raw_data: "<html>test data</html>",
       };
 
-      pool.query.mockResolvedValue({ rows: [{ data_id: 1 }] });
+      pool.query.mockResolvedValue(createMockQueryResult([{ data_id: 1 }]));
 
       const result = await insertRaceData(mockRaceData);
 
@@ -129,7 +140,7 @@ describe("Database Operations", () => {
 
   describe("findRace", () => {
     it("finds an existing race", async () => {
-      pool.query.mockResolvedValue({ rows: [{ race_id: 1 }] });
+      pool.query.mockResolvedValue(createMockQueryResult([{ race_id: 1 }]));
 
       const result = await findRace("betfair", "10:00:00", "2025-06-13");
 
@@ -141,7 +152,7 @@ describe("Database Operations", () => {
     });
 
     it("returns null for non-existent race", async () => {
-      pool.query.mockResolvedValue({ rows: [] });
+      pool.query.mockResolvedValue(createMockQueryResult([]));
 
       const result = await findRace("betfair", "10:00:00", "2025-06-13");
 
@@ -156,7 +167,7 @@ describe("Database Operations", () => {
         timestamp: new Date(),
       };
 
-      pool.query.mockResolvedValue({ rows: [mockData] });
+      pool.query.mockResolvedValue(createMockQueryResult([mockData]));
 
       const result = await getRaceData(1);
 
@@ -167,7 +178,7 @@ describe("Database Operations", () => {
     });
 
     it("returns null for non-existent race data", async () => {
-      pool.query.mockResolvedValue({ rows: [] });
+      pool.query.mockResolvedValue(createMockQueryResult([]));
 
       const result = await getRaceData(1);
 
@@ -182,7 +193,7 @@ describe("Database Operations", () => {
         { data_id: 2, timestamp: new Date(), race_id: 1 },
       ];
 
-      pool.query.mockResolvedValue({ rows: mockData });
+      pool.query.mockResolvedValue(createMockQueryResult(mockData));
 
       const result = await getRaceDataByRaceId(1);
 
@@ -205,7 +216,7 @@ describe("Database Operations", () => {
         },
       ];
 
-      pool.query.mockResolvedValue({ rows: mockRaces });
+      pool.query.mockResolvedValue(createMockQueryResult(mockRaces));
 
       const result = await getRacesByDay("2025-06-13");
 

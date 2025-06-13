@@ -8,4 +8,18 @@ module.exports = {
   transform: {
     ...tsJestTransformCfg,
   },
+  reporters: [
+    "default",
+    [
+      "jest-html-reporter",
+      {
+        pageTitle: "Test Report",
+        outputPath: "./test-report.html",
+        includeFailureMsg: true,
+        includeSuiteFailure: true,
+        includeConsoleLog: true,
+        includeStackTrace: true
+      }
+    ]
+  ],
 };

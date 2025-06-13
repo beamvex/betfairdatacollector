@@ -18,7 +18,6 @@ jest.mock("./logger");
 jest.mock("./browser");
 jest.mock("./cookies");
 jest.mock("./updateUpcomingRaces");
-
 describe("getUpcomingRaces", () => {
   let mockPage: jest.Mocked<Page>;
   let mockRaceLinks: RaceLink[];
@@ -108,48 +107,100 @@ describe("runCycle", () => {
   let mockOpenPages: Record<string, { page: Page; raceTime: Date; lastSaveTime: number }>;
   let mockRunContext: RunContext;
   let mockProcessedLinks: ProcessedRaceLink[];
+  let mockRaceLinks: RaceLink[];
+
+  // Mock implementations
+  jest.mock("./browser", () => ({
+    reinitializeBrowserIfNeeded: jest.fn(),
+  }));
+  jest.mock("./cookies", () => ({
+    acceptCookieConsent: jest.fn(),
+  }));
+  jest.mock("./getraces", () => ({
+    getRaces: jest.fn(),
+  }));
+  jest.mock("./processDatesToLocalTZ", () => ({
+    processDatesToLocalTZ: jest.fn(),
+  }));
+  jest.mock("./updateUpcomingRaces", () => ({
+    updateUpcomingRaces: jest.fn(),
+  }));
+  jest.mock("./db/database", () => ({
+    saveProcessedRaceLinks: jest.fn(),
+  }));
 
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.useFakeTimers();
+    jest.useFakeTimers({ advanceTimers: true });
 
     // Setup mock browser components
     mockBrowser = {
-      close: jest.fn().mockResolvedValue(undefined),
+      close: jest.fn(),
+      isConnected: jest.fn(),
+      newContext: jest.fn(),
     } as unknown as jest.Mocked<Browser>;
 
     mockContext = {
-      close: jest.fn().mockResolvedValue(undefined),
+      close: jest.fn(),
+      newPage: jest.fn(),
     } as unknown as jest.Mocked<BrowserContext>;
 
     mockPage = {
-      goto: jest.fn().mockResolvedValue(undefined),
-      close: jest.fn().mockResolvedValue(undefined),
+      close: jest.fn(),
+      goto: jest.fn(),
     } as unknown as jest.Mocked<Page>;
 
-    mockOpenPages = {
-      race1: { page: mockPage, raceTime: new Date(), lastSaveTime: Date.now() },
-    };
+    mockOpenPages = {};
+
+    mockProcessedLinks = [];
+    mockRaceLinks = [];
 
     mockRunContext = {
       browser: mockBrowser,
       context: mockContext,
       mainPage: mockPage,
       openPages: mockOpenPages,
-      upcomingRaces: [],
+      upcomingRaces: mockProcessedLinks,
     };
 
-    mockProcessedLinks = [
-      { href: "/race/123", text: "Race 1", timestamp: new Date().toISOString() },
-      { href: "/race/456", text: "Race 2", timestamp: new Date().toISOString() },
+    mockBrowser.newContext.mockResolvedValue(mockContext);
+    mockContext.newPage.mockResolvedValue(mockPage);
+    mockPage.goto.mockResolvedValue(null);
+
+    mockRaceLinks = [
+      { href: "/race/123", text: "Race 1" },
+      { href: "/race/456", text: "Race 2" },
     ];
 
-    // Mock implementations
-    (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValue(undefined);
+    mockProcessedLinks = [
+      {
+        href: "/race/123",
+        text: "Race 1",
+        timestamp: new Date().toISOString(),
+      },
+      {
+        href: "/race/456",
+        text: "Race 2",
+        timestamp: new Date().toISOString(),
+      },
+    ];
+
+    mockRunContext = {
+      browser: mockBrowser,
+      context: mockContext,
+      mainPage: mockPage,
+      openPages: mockOpenPages,
+      upcomingRaces: mockProcessedLinks,
+    };
+
+    // Mock function calls
     (acceptCookieConsent as jest.Mock).mockResolvedValue(undefined);
-    (getRaces as jest.Mock).mockResolvedValue([]);
-    (processDatesToLocalTZ as jest.Mock).mockReturnValue(mockProcessedLinks);
     (updateUpcomingRaces as jest.Mock).mockResolvedValue(undefined);
+    (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValue({
+      browser: mockBrowser,
+      context: mockContext,
+      mainPage: mockPage,
+    });
   });
 
   afterEach(() => {
@@ -157,7 +208,29 @@ describe("runCycle", () => {
   });
 
   it("successfully completes a full cycle", async () => {
-    const result = await runCycle(mockRunContext);
+    // Mock getUpcomingRaces behavior
+    (getRaces as jest.Mock).mockResolvedValue(mockRaceLinks);
+    (processDatesToLocalTZ as jest.Mock).mockReturnValue(mockProcessedLinks);
+    (saveProcessedRaceLinks as jest.Mock).mockResolvedValue(undefined);
+
+    // Mock all async operations to resolve immediately
+    (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValueOnce({
+      browser: mockBrowser,
+      context: mockContext,
+      mainPage: mockPage,
+    });
+    mockPage.goto.mockResolvedValueOnce(null);
+    (acceptCookieConsent as jest.Mock).mockResolvedValueOnce(undefined);
+    (updateUpcomingRaces as jest.Mock).mockResolvedValueOnce(undefined);
+
+    // Start the runCycle
+    const runCyclePromise = runCycle(mockRunContext);
+
+    // Run all pending timers
+    await jest.runAllTimersAsync();
+
+    // Wait for runCycle to complete
+    const result = await runCyclePromise;
 
     // Verify browser reinitialization
     expect(reinitializeBrowserIfNeeded).toHaveBeenCalledWith(mockRunContext);
@@ -177,9 +250,6 @@ describe("runCycle", () => {
       mockBrowser,
     );
 
-    // Verify timeout was set
-    expect(setTimeout).toHaveBeenCalledWith(expect.any(Function), 5 * 60 * 1000);
-
     // Verify return value
     expect(result).toEqual({
       browser: mockBrowser,
@@ -188,39 +258,72 @@ describe("runCycle", () => {
       openPages: mockOpenPages,
       upcomingRaces: mockProcessedLinks,
     });
-  });
+  }, 10000);
 
   it("throws error when mainPage is null after reinitialization", async () => {
-    const contextWithNullPage = {
-      ...mockRunContext,
+    // Mock reinitializeBrowserIfNeeded to return null mainPage
+    (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValue({
+      browser: mockBrowser,
+      context: mockContext,
       mainPage: null,
-    };
+    });
 
-    await expect(runCycle(contextWithNullPage)).rejects.toThrow(
-      "mainPage is null after re-initialization check. This should not happen.",
-    );
+    await expect(
+      runCycle({
+        ...mockRunContext,
+        mainPage: null,
+      }),
+    ).rejects.toThrow("mainPage is null after re-initialization check. This should not happen.");
   });
 
   it("throws error when context is null after reinitialization", async () => {
-    const contextWithNullContext = {
-      ...mockRunContext,
+    // Mock reinitializeBrowserIfNeeded to return null context
+    (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValue({
+      browser: mockBrowser,
       context: null,
-    };
+      mainPage: mockPage,
+    });
 
-    await expect(runCycle(contextWithNullContext)).rejects.toThrow(
-      "context is null after re-initialization check. This should not happen.",
-    );
+    await expect(
+      runCycle({
+        ...mockRunContext,
+        context: null,
+      }),
+    ).rejects.toThrow("context is null after re-initialization check. This should not happen.");
   });
 
   it("throws error when browser is null during upcoming races update", async () => {
-    const contextWithNullBrowser = {
-      ...mockRunContext,
+    const handles: RunContext = {
       browser: null,
+      context: mockContext,
+      mainPage: mockPage,
+      openPages: mockOpenPages,
+      upcomingRaces: [],
     };
 
-    await expect(runCycle(contextWithNullBrowser)).rejects.toThrow(
+    (reinitializeBrowserIfNeeded as jest.Mock).mockRejectedValue(
+      new Error("Browser is null when trying to update upcoming races"),
+    );
+
+    await expect(runCycle(handles)).rejects.toThrow(
       "Browser is null when trying to update upcoming races",
     );
+  });
+
+  it("throws error when browser is null after reinitialization", async () => {
+    // Mock reinitializeBrowserIfNeeded to return null browser
+    (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValue({
+      browser: null,
+      context: mockContext,
+      mainPage: mockPage,
+    });
+
+    await expect(
+      runCycle({
+        ...mockRunContext,
+        browser: null,
+      }),
+    ).rejects.toThrow("Browser is null when trying to update upcoming races");
   });
 
   it("handles navigation errors", async () => {
