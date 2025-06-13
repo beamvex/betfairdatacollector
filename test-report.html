@@ -1,0 +1,373 @@
+<html><head><meta charset="utf-8"/><title>Test Report</title><style type="text/css">:root {
+  --text-primary: #111;
+  --text-secondary: #4f4f4f;
+  --success: #006633;
+  --success-bright: #80ffbf;
+  --danger: #cc071e;
+  --danger-bright: #fbdfe0;
+  --warning: #995c00;
+  --warning-bright: #ffeea8;
+  --panel: #eee;
+  --border: #949494;
+  --disabled: #6b6b6b;
+}
+
+html,
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-primary);
+}
+body {
+  padding: 2rem 1rem;
+}
+.jesthtml-content {
+  margin: 0 auto;
+  max-width: 70rem;
+}
+header {
+  display: flex;
+  align-items: center;
+}
+#title {
+  margin: 0;
+  flex-grow: 1;
+}
+#logo {
+  height: 4rem;
+}
+#timestamp {
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+}
+
+#metadata-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.additional-information-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+}
+
+/** SUMMARY */
+#summary {
+  color: var(--text-primary);
+  display: flex;
+  font-family: monospace;
+  font-size: 1rem;
+}
+#summary > div {
+  margin-right: 0.5rem;
+  background: var(--panel);
+  padding: 1rem;
+  min-width: 15rem;
+}
+#summary > div:last-child {
+  margin-right: 0;
+}
+@media only screen and (max-width: 720px) {
+  #summary {
+    flex-direction: column;
+  }
+  #summary > div {
+    margin-right: 0;
+    margin-top: 1rem;
+  }
+  #summary > div:first-child {
+    margin-top: 0;
+  }
+}
+
+.summary-total {
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+.summary-passed {
+  color: var(--success);
+  border-left: 0.4rem solid var(--success);
+  padding-left: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+.summary-failed,
+.summary-obsolete-snapshots {
+  color: var(--danger);
+  border-left: 0.4rem solid var(--danger);
+  padding-left: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+.summary-pending {
+  color: var(--warning);
+  border-left: 0.4rem solid var(--warning);
+  padding-left: 0.5rem;
+  margin-bottom: 0.15rem;
+}
+.summary-empty {
+  color: var(--disabled);
+  border-left: 0.4rem solid var(--disabled);
+  margin-bottom: 0.15rem;
+}
+
+.test-result {
+  padding: 1rem;
+  margin-bottom: 0.25rem;
+}
+.test-result:last-child {
+  border: 0;
+}
+.test-result.passed {
+  background-color: var(--success-bright);
+  color: var(--success);
+}
+.test-result.failed {
+  background-color: var(--danger-bright);
+  color: var(--danger);
+}
+.test-result.pending {
+  background-color: var(--warning-bright);
+  color: var(--warning);
+}
+
+.test-info {
+  display: flex;
+  justify-content: space-between;
+}
+.test-suitename {
+  width: 20%;
+  text-align: left;
+  font-weight: bold;
+  word-break: break-word;
+}
+.test-title {
+  width: 40%;
+  text-align: left;
+  font-style: italic;
+}
+.test-status {
+  width: 20%;
+  text-align: right;
+}
+.test-duration {
+  width: 10%;
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+.failureMessages {
+  padding: 0 1rem;
+  margin-top: 1rem;
+  border-top: 1px dashed var(--danger);
+}
+.failureMessages.suiteFailure {
+  border-top: none;
+}
+.failureMsg {
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+
+.suite-container {
+  margin-bottom: 1rem;
+}
+.suite-info {
+  padding: 1rem;
+  background-color: var(--panel);
+  color: var(--text-secondary);
+  border: 0.15rem solid;
+  border-color: var(--panel);
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+.suite-info:hover {
+  border-color: var(--border);
+  cursor: pointer;
+}
+.suite-info .suite-path {
+  word-break: break-all;
+  flex-grow: 1;
+  font-family: monospace;
+  font-size: 1rem;
+}
+.suite-info .suite-time {
+  margin-left: 1rem;
+  padding: 0.2rem 0.3rem;
+  font-size: 0.85rem;
+}
+.suite-info .suite-time.warn {
+  background-color: var(--danger);
+  color: #fff;
+}
+.suite-info:before {
+  content: "\2303";
+  display: inline-block;
+  margin-right: 1rem;
+  transform: rotate(180deg) translateY(0.15rem);
+}
+.suite-container[open] .suite-info:before {
+  transform: rotate(0deg) translateY(0.15rem);
+}
+
+/* CONSOLE LOGS */
+.suite-consolelog {
+  margin-bottom: 0.25rem;
+  padding: 1rem;
+  background-color: var(--panel);
+}
+.suite-consolelog-header {
+  font-weight: bold;
+}
+.suite-consolelog-item {
+  padding: 0.5rem;
+}
+.suite-consolelog-item pre {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+.suite-consolelog-item-origin {
+  color: var(--text-secondary);
+  font-weight: bold;
+}
+.suite-consolelog-item-message {
+  color: var(--text-primary);
+  font-size: 1rem;
+  padding: 0 0.5rem;
+}
+
+/* OBSOLETE SNAPSHOTS */
+.suite-obsolete-snapshots {
+  margin-bottom: 0.25rem;
+  padding: 1rem;
+  background-color: var(--danger-bright);
+  color: var(--danger);
+}
+.suite-obsolete-snapshots-header {
+  font-weight: bold;
+}
+.suite-obsolete-snapshots-item {
+  padding: 0.5rem;
+}
+.suite-obsolete-snapshots-item pre {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+  white-space: -moz-pre-wrap;
+  white-space: -pre-wrap;
+  white-space: -o-pre-wrap;
+  word-wrap: break-word;
+}
+.suite-obsolete-snapshots-item-message {
+  color: var(--text-primary);
+  font-size: 1rem;
+  padding: 0 0.5rem;
+}
+</style></head><body><main class="jesthtml-content"><header><h1 id="title">Test Report</h1></header><section id="metadata-container"><div id="timestamp">Started: 2025-06-13 20:48:27</div><div id="summary"><div id="suite-summary"><div class="summary-total">Suites (12)</div><div class="summary-passed ">9 passed</div><div class="summary-failed ">3 failed</div><div class="summary-pending  summary-empty">0 pending</div></div><div id="test-summary"><div class="summary-total">Tests (70)</div><div class="summary-passed ">68 passed</div><div class="summary-failed ">2 failed</div><div class="summary-pending  summary-empty">0 pending</div></div></div></section><details id="suite-1" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/cookies.test.ts</div><div class="suite-time">2.465s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">acceptCookieConsent</div><div class="test-title">accepts cookie consent when banner is visible</div><div class="test-status">passed</div><div class="test-duration">0.008s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">acceptCookieConsent</div><div class="test-title">handles case when banner is not visible</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">acceptCookieConsent</div><div class="test-title">handles errors gracefully</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div></div></details><details id="suite-2" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/getraces.test.ts</div><div class="suite-time">2.416s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">getRaces</div><div class="test-title">waits for race links and extracts them correctly</div><div class="test-status">passed</div><div class="test-duration">0.007s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getRaces</div><div class="test-title">handles empty link attributes gracefully</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getRaces</div><div class="test-title">handles selector wait failure</div><div class="test-status">passed</div><div class="test-duration">0.008s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getRaces</div><div class="test-title">returns empty array when no links found</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div></div></details><details id="suite-3" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/browser.test.ts</div><div class="suite-time">2.682s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">setupBrowser &gt; setupBrowser</div><div class="test-title">launches browser, creates context/page, loads cookies if present</div><div class="test-status">passed</div><div class="test-duration">0.007s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setupBrowser &gt; setupBrowser</div><div class="test-title">logs and starts fresh session if no cookies file</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setupBrowser &gt; setupBrowser</div><div class="test-title">logs error if cookies loading fails</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setupBrowser &gt; saveCookies</div><div class="test-title">writes cookies to file and logs success</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setupBrowser &gt; saveCookies</div><div class="test-title">logs error if writing cookies fails</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setupBrowser &gt; cleanUp</div><div class="test-title">saves cookies and closes browser if connected</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setupBrowser &gt; cleanUp</div><div class="test-title">logs if browser is already closed</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setupBrowser &gt; cleanUp</div><div class="test-title">does nothing if context is missing</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">reinitializeBrowserIfNeeded</div><div class="test-title">does not reinitialize when browser, context, and mainPage are valid</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">reinitializeBrowserIfNeeded</div><div class="test-title">reinitializes when browser is null</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">reinitializeBrowserIfNeeded</div><div class="test-title">reinitializes when context is null</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">reinitializeBrowserIfNeeded</div><div class="test-title">reinitializes when mainPage is null</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">reinitializeBrowserIfNeeded</div><div class="test-title">reinitializes when mainPage is closed</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">reinitializeBrowserIfNeeded</div><div class="test-title">handles error during browser close</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div></div></details><details id="suite-4" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/setup.test.ts</div><div class="suite-time">2.895s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">setup</div><div class="test-title">creates browser context with correct user agent</div><div class="test-status">passed</div><div class="test-duration">0.006s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setup</div><div class="test-title">loads and adds cookies if they exist</div><div class="test-status">passed</div><div class="test-duration">0.002s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setup</div><div class="test-title">handles missing cookies file</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setup</div><div class="test-title">handles error reading cookies file</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">setup</div><div class="test-title">calls use function with context and returns context</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">acceptCookieConsent</div><div class="test-title">clicks cookie consent button if visible</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">acceptCookieConsent</div><div class="test-title">does not click if button is not visible</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">acceptCookieConsent</div><div class="test-title">handles error checking button visibility</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">acceptCookieConsent</div><div class="test-title">handles error clicking button</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div></div></details><details id="suite-5" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/db/database.test.ts</div><div class="suite-time">0s</div></summary><div class="suite-tests"><div class="test-result failed"><div class="failureMessages suiteFailure"> <pre class="failureMsg">  ● Test suite failed to run
+
+    src/db/database.test.ts:44:36 - error TS2345: Argument of type '{ rows: { race_id: number; }[]; }' is not assignable to parameter of type 'never'.
+
+    44       pool.query.mockResolvedValue({ rows: [{ race_id: 1 }] });
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/db/database.test.ts:61:36 - error TS2345: Argument of type 'Error' is not assignable to parameter of type 'never'.
+
+    61       pool.query.mockRejectedValue(error);
+                                          ~~~~~
+    src/db/database.test.ts:78:36 - error TS2345: Argument of type '{ rows: { race_id: number; }[]; }' is not assignable to parameter of type 'never'.
+
+    78       pool.query.mockResolvedValue({ rows: [{ race_id: 1 }] });
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/db/database.test.ts:99:36 - error TS2345: Argument of type '{ rows: { race_id: number; }[]; }' is not assignable to parameter of type 'never'.
+
+    99       pool.query.mockResolvedValue({ rows: [{ race_id: 1 }] });
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/db/database.test.ts:118:36 - error TS2345: Argument of type '{ rows: { data_id: number; }[]; }' is not assignable to parameter of type 'never'.
+
+    118       pool.query.mockResolvedValue({ rows: [{ data_id: 1 }] });
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/db/database.test.ts:132:36 - error TS2345: Argument of type '{ rows: { race_id: number; }[]; }' is not assignable to parameter of type 'never'.
+
+    132       pool.query.mockResolvedValue({ rows: [{ race_id: 1 }] });
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    src/db/database.test.ts:144:36 - error TS2345: Argument of type '{ rows: never[]; }' is not assignable to parameter of type 'never'.
+
+    144       pool.query.mockResolvedValue({ rows: [] });
+                                           ~~~~~~~~~~~~
+    src/db/database.test.ts:159:36 - error TS2345: Argument of type '{ rows: { html: string; timestamp: Date; }[]; }' is not assignable to parameter of type 'never'.
+
+    159       pool.query.mockResolvedValue({ rows: [mockData] });
+                                           ~~~~~~~~~~~~~~~~~~~~
+    src/db/database.test.ts:170:36 - error TS2345: Argument of type '{ rows: never[]; }' is not assignable to parameter of type 'never'.
+
+    170       pool.query.mockResolvedValue({ rows: [] });
+                                           ~~~~~~~~~~~~
+    src/db/database.test.ts:185:36 - error TS2345: Argument of type '{ rows: { data_id: number; timestamp: Date; race_id: number; }[]; }' is not assignable to parameter of type 'never'.
+
+    185       pool.query.mockResolvedValue({ rows: mockData });
+                                           ~~~~~~~~~~~~~~~~~~
+    src/db/database.test.ts:208:36 - error TS2345: Argument of type '{ rows: { venue: string; race_date: Date; race_day: string; race_time: string; race_name: string; race_type: string; race_id: number; }[]; }' is not assignable to parameter of type 'never'.
+
+    208       pool.query.mockResolvedValue({ rows: mockRaces });
+                                           ~~~~~~~~~~~~~~~~~~~
+</pre></div></div></div></details><details id="suite-6" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/updateUpcomingRaces.test.ts</div><div class="suite-time">0s</div></summary><div class="suite-tests"><div class="test-result failed"><div class="failureMessages suiteFailure"> <pre class="failureMsg">  ● Test suite failed to run
+
+    src/updateUpcomingRaces.test.ts:5:24 - error TS2307: Cannot find module './tuitools' or its corresponding type declarations.
+
+    5 import { banner } from "./tuitools";
+                             ~~~~~~~~~~~~
+</pre></div></div></div></details><details id="suite-7" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/processRace.test.ts</div><div class="suite-time warn">6.075s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">processRace</div><div class="test-title">opens page 2 minutes before race</div><div class="test-status">passed</div><div class="test-duration">0.007s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processRace</div><div class="test-title">does not open page if more than 2 minutes before race</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processRace</div><div class="test-title">does not open page if more than 5 minutes after race</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processRace</div><div class="test-title">does not open page if already open</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processRace</div><div class="test-title">saves HTML content every second for open races</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processRace</div><div class="test-title">does not save HTML if less than 1 second since last save</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processRace</div><div class="test-title">handles error during HTML save</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processRace</div><div class="test-title">does not save HTML if more than 5 minutes after race</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div></div></details><details id="suite-8" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/savehtml.test.ts</div><div class="suite-time warn">6.242s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">saveRaceHtml</div><div class="test-title">saves new race and race data when race doesn't exist</div><div class="test-status">passed</div><div class="test-duration">0.006s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">saveRaceHtml</div><div class="test-title">uses existing race ID when race exists</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">saveRaceHtml</div><div class="test-title">handles errors from page.locator</div><div class="test-status">passed</div><div class="test-duration">0.004s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">saveRaceHtml</div><div class="test-title">handles errors from findRace</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">saveRaceHtml</div><div class="test-title">handles errors from insertRace</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">saveRaceHtml</div><div class="test-title">handles errors from insertRaceData</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div></div></details><details id="suite-9" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/mainLoop.test.ts</div><div class="suite-time warn">6.446s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">getUpcomingRaces</div><div class="test-title">fetches, processes, and saves race links</div><div class="test-status">passed</div><div class="test-duration">0.004s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getUpcomingRaces</div><div class="test-title">handles empty race links</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getUpcomingRaces</div><div class="test-title">handles errors from getRaces</div><div class="test-status">passed</div><div class="test-duration">0.008s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">getUpcomingRaces</div><div class="test-title">handles errors from saveProcessedRaceLinks</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result failed"><div class="test-info"><div class="test-suitename">runCycle</div><div class="test-title">successfully completes a full cycle</div><div class="test-status">failed</div><div class="test-duration">0.002s</div></div><div class="failureMessages"> <pre class="failureMsg">Error: Failed to save races
+    at Object.&lt;anonymous&gt; (/home/robertf/develop/datacollector/src/mainLoop.test.ts:97:19)
+    at Promise.then.completed (/home/robertf/develop/datacollector/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (&lt;anonymous&gt;)
+    at callAsyncCircusFn (/home/robertf/develop/datacollector/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:316:40)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at _runTest (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/robertf/develop/datacollector/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/robertf/develop/datacollector/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/robertf/develop/datacollector/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/robertf/develop/datacollector/node_modules/jest-runner/build/runTest.js:444:34)
+    at Object.worker (/home/robertf/develop/datacollector/node_modules/jest-runner/build/testWorker.js:106:12)</pre></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">runCycle</div><div class="test-title">throws error when mainPage is null after reinitialization</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">runCycle</div><div class="test-title">throws error when context is null after reinitialization</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result failed"><div class="test-info"><div class="test-suitename">runCycle</div><div class="test-title">throws error when browser is null during upcoming races update</div><div class="test-status">failed</div><div class="test-duration">0.009s</div></div><div class="failureMessages"> <pre class="failureMsg">Error: expect(received).rejects.toThrow(expected)
+
+Expected substring: "Browser is null when trying to update upcoming races"
+Received message:   "Failed to save races"
+
+       95 |
+       96 |   it("handles errors from saveProcessedRaceLinks", async () =&gt; {
+    &gt;  97 |     const error = new Error("Failed to save races");
+          |                   ^
+       98 |     (saveProcessedRaceLinks as jest.Mock).mockRejectedValue(error);
+       99 |
+      100 |     await expect(getUpcomingRaces(mockPage)).rejects.toThrow("Failed to save races");
+
+      at Object.&lt;anonymous&gt; (src/mainLoop.test.ts:97:19)
+    at Object.toThrow (/home/robertf/develop/datacollector/node_modules/expect/build/index.js:218:22)
+    at Object.&lt;anonymous&gt; (/home/robertf/develop/datacollector/src/mainLoop.test.ts:221:60)
+    at Promise.then.completed (/home/robertf/develop/datacollector/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (&lt;anonymous&gt;)
+    at callAsyncCircusFn (/home/robertf/develop/datacollector/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:316:40)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at _runTest (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:121:9)
+    at run (/home/robertf/develop/datacollector/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/home/robertf/develop/datacollector/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/home/robertf/develop/datacollector/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/home/robertf/develop/datacollector/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/home/robertf/develop/datacollector/node_modules/jest-runner/build/runTest.js:444:34)
+    at Object.worker (/home/robertf/develop/datacollector/node_modules/jest-runner/build/testWorker.js:106:12)</pre></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">runCycle</div><div class="test-title">handles navigation errors</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">runCycle</div><div class="test-title">handles cookie consent errors</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div></div></details><details id="suite-10" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/apiServer.test.ts</div><div class="suite-time warn">6.679s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">apiServer</div><div class="test-title">GET /state returns sanitized state</div><div class="test-status">passed</div><div class="test-duration">0.012s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">apiServer</div><div class="test-title">GET /race-data/:id returns race data</div><div class="test-status">passed</div><div class="test-duration">0.003s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">apiServer</div><div class="test-title">GET /race-data/:id returns 404 for missing</div><div class="test-status">passed</div><div class="test-duration">0.002s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">apiServer</div><div class="test-title">GET /races/:date returns races</div><div class="test-status">passed</div><div class="test-duration">0.002s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">apiServer</div><div class="test-title">GET /race/:raceId/data returns HTML by default</div><div class="test-status">passed</div><div class="test-duration">0.021s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">apiServer</div><div class="test-title">GET /race/:raceId/data returns JSON when requested</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">apiServer</div><div class="test-title">GET /race/:raceId/data returns 400 for invalid id</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div></div></details><details id="suite-11" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/processDatesToLocalTZ.test.ts</div><div class="suite-time warn">7.104s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">processDatesToLocalTZ</div><div class="test-title">should convert a race later today to today (London time)</div><div class="test-status">passed</div><div class="test-duration">0.006s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processDatesToLocalTZ</div><div class="test-title">should convert a race earlier today to tomorrow (London time)</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processDatesToLocalTZ</div><div class="test-title">should skip links with missing text or href</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">processDatesToLocalTZ</div><div class="test-title">should skip links with invalid time format</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div></div></details><details id="suite-12" class="suite-container" open=""><summary class="suite-info"><div class="suite-path">/home/robertf/develop/datacollector/src/handleerrors.test.ts</div><div class="suite-time warn">12.485s</div></summary><div class="suite-tests"><div class="test-result passed"><div class="test-info"><div class="test-suitename">handleError</div><div class="test-title">closes all pages and creates new context on error</div><div class="test-status">passed</div><div class="test-duration">0.007s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">handleError</div><div class="test-title">handles errors during cleanup gracefully</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">handleLoopError</div><div class="test-title">uses handleError when browser context exists</div><div class="test-status">passed</div><div class="test-duration">10.002s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">handleLoopError</div><div class="test-title">performs full restart when browser context is missing</div><div class="test-status">passed</div><div class="test-duration">0.001s</div></div></div><div class="test-result passed"><div class="test-info"><div class="test-suitename">handleLoopError</div><div class="test-title">handles errors during browser close in full restart</div><div class="test-status">passed</div><div class="test-duration"> </div></div></div></div></details></main></body></html>

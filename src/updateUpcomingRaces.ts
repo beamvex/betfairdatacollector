@@ -3,7 +3,6 @@ import { ProcessedRaceLink } from "./types";
 import { formatInTimeZone } from "date-fns-tz";
 import { updateApiState } from "./apiServer";
 import { processRace } from "./processRace";
-import { banner } from "./tuitools";
 import logger from "./logger";
 
 export async function updateUpcomingRaces(
@@ -21,8 +20,6 @@ export async function updateUpcomingRaces(
     let secondsUntilNext;
     ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(upcomingRaces, currentTime));
 
-    banner();
-
     // Display the first 5 upcoming races
     if (upcomingRaces.length > 0) {
       logger.info("Upcoming races:");
@@ -37,6 +34,7 @@ export async function updateUpcomingRaces(
       });
     } else {
       logger.info("No upcoming races");
+      break;
     }
 
     logger.info(
@@ -68,6 +66,7 @@ export async function updateUpcomingRaces(
   }
   return upcomingRaces;
 }
+
 export function processAndSort(upcomingRaces: ProcessedRaceLink[], currentTime: Date) {
   upcomingRaces = upcomingRaces
     .filter((race) => {
