@@ -4,6 +4,7 @@ import { getRaces } from "./getraces";
 import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { updateUpcomingRaces } from "./updateUpcomingRaces";
 import { acceptCookieConsent } from "./cookies";
+import { login } from "./login";
 
 import { RunContext } from "./interfaces";
 import { Page } from "@playwright/test";
@@ -46,6 +47,8 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
 
   await acceptCookieConsent(mainPage);
   logger.info("Successfully navigated to race listing page.");
+
+  await login(mainPage);
 
   const upcomingRaces = await getUpcomingRaces(mainPage);
 
