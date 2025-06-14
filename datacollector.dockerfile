@@ -8,5 +8,4 @@ RUN npm install
 
 RUN npx -y playwright install
 
-COPY . .
-RUN npm i -g ts-node
+RUN npm i -g ts-node pino-pretty
