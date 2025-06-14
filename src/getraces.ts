@@ -6,14 +6,15 @@ export async function getRaces(mainPage: Page) {
   logger.info("Waiting for race links...");
   await mainPage.waitForSelector("a.race-link");
 
-  return (await mainPage.evaluate(() => {
+  const raceLinks = (await mainPage.evaluate(() => {
     const links = Array.from(document.querySelectorAll("a.race-link"));
-    logger.info("Found race links:", links.length);
-    return links.map((link) => {
-      const href = link.getAttribute("href") || "";
-      const text = link.textContent?.trim() || "";
-      logger.info("Race link:", { href, text });
-      return { href, text };
-    });
+    return links.map((link) => ({
+      href: link.getAttribute("href") || "",
+      text: link.textContent?.trim() || "",
+    }));
   })) as RaceLink[];
+
+  logger.info("Found race links:", raceLinks.length);
+  raceLinks.forEach((link) => logger.info("Race link:", link));
+  return raceLinks;
 }

@@ -9,6 +9,8 @@ async function mainProcess(runContext: RunContext) {
   try {
     await runCycle(runContext);
   } catch (error) {
+    //print stack trace
+    logger.error(error);
     await handleLoopError(error, runContext);
   }
 }
