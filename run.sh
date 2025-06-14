@@ -1,10 +1,12 @@
 #!/bin/bash
 
-docker run -d --rm --name swaggle \
+docker build -t datacollector -f datacollector.dockerfile .
+
+docker run -d --rm --name datacollector \
   -v $(pwd):$(pwd) \
   -w $(pwd) \
   -p 3000:3000 \
   --env-file .env \
   -e POSTGRES_PASSWORD=${1} \
-  mcr.microsoft.com/playwright:v1.53.0-jammy \
+  datacollector \
   sh test.sh
