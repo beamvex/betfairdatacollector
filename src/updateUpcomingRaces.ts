@@ -3,7 +3,6 @@ import { ProcessedRaceLink } from "./types";
 import { formatInTimeZone } from "date-fns-tz";
 import { updateApiState } from "./apiServer";
 import { processRace } from "./processRace";
-import { banner } from "./tuitools";
 import logger from "./logger";
 
 export async function updateUpcomingRaces(
@@ -22,7 +21,6 @@ export async function updateUpcomingRaces(
     ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(upcomingRaces, currentTime));
 
     // Display the first 5 upcoming races
-    banner("Race Update");
     if (upcomingRaces.length > 0) {
       logger.info("Upcoming races:");
       upcomingRaces.slice(0, 5).forEach((race, idx) => {
