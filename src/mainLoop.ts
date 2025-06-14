@@ -49,6 +49,28 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
 
   const upcomingRaces = await getUpcomingRaces(mainPage);
 
+  // If no races found and it's after 10am, wait until 10am next day
+  if (upcomingRaces.length === 0) {
+    const now = new Date();
+    const currentHour = now.getHours();
+
+    if (currentHour >= 10) {
+      // Calculate time until 10am tomorrow
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(10, 0, 0, 0);
+
+      const msUntilTomorrow = tomorrow.getTime() - now.getTime();
+      logger.info(
+        `No races found after 10am. Waiting until 10am tomorrow (${msUntilTomorrow / 1000 / 60} minutes)...`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, msUntilTomorrow));
+
+      // Start a new cycle
+      return runCycle(handles);
+    }
+  }
+
   logger.info("Updating upcoming races...");
   if (!browser) {
     throw new Error("Browser is null when trying to update upcoming races");

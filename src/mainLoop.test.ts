@@ -260,6 +260,94 @@ describe("runCycle", () => {
     });
   }, 10000);
 
+  it("continues normally when no races found before 10am", async () => {
+    // Mock current time to 9am
+    jest.useFakeTimers({ now: new Date(2025, 5, 14, 9, 0, 0) });
+
+    // Return empty race list
+    (getRaces as jest.Mock).mockResolvedValue([]);
+    (processDatesToLocalTZ as jest.Mock).mockReturnValue([]);
+    (saveProcessedRaceLinks as jest.Mock).mockResolvedValue(undefined);
+
+    // Mock browser operations
+    (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValue({
+      browser: mockBrowser,
+      context: mockContext,
+      mainPage: mockPage,
+    });
+    mockPage.goto.mockResolvedValue(null);
+    (acceptCookieConsent as jest.Mock).mockResolvedValue(undefined);
+    (updateUpcomingRaces as jest.Mock).mockResolvedValue(undefined);
+
+    // Start the runCycle
+    const runCyclePromise = runCycle(mockRunContext);
+
+    // Run all timers to trigger the 5-minute wait
+    await jest.runAllTimersAsync();
+
+    // Get the result
+    const result = await runCyclePromise;
+
+    // Verify the cycle completes normally without waiting
+    expect(result).toEqual({
+      browser: mockBrowser,
+      context: mockContext,
+      mainPage: mockPage,
+      openPages: mockOpenPages,
+      upcomingRaces: [],
+    });
+  }, 10000);
+
+  it("waits until next day at 10am when no races found after 10am", async () => {
+    // Mock current time to 11am
+    jest.useFakeTimers({ now: new Date(2025, 5, 14, 11, 0, 0) });
+
+    // First call returns no races
+    (getRaces as jest.Mock).mockResolvedValueOnce([]);
+    // Second call after waiting returns some races
+    (getRaces as jest.Mock).mockResolvedValueOnce(mockRaceLinks);
+
+    // First call returns empty processed links
+    (processDatesToLocalTZ as jest.Mock).mockReturnValueOnce([]);
+    // Second call returns mock processed links
+    (processDatesToLocalTZ as jest.Mock).mockReturnValueOnce(mockProcessedLinks);
+
+    (saveProcessedRaceLinks as jest.Mock).mockResolvedValue(undefined);
+
+    // Mock browser operations
+    (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValue({
+      browser: mockBrowser,
+      context: mockContext,
+      mainPage: mockPage,
+    });
+    mockPage.goto.mockResolvedValue(null);
+    (acceptCookieConsent as jest.Mock).mockResolvedValue(undefined);
+    (updateUpcomingRaces as jest.Mock).mockResolvedValue(undefined);
+
+    // Start the runCycle
+    const runCyclePromise = runCycle(mockRunContext);
+
+    // Run all timers to trigger the wait and second getRaces call
+    await jest.runAllTimersAsync();
+
+    // Get the result
+    const result = await runCyclePromise;
+
+    // Verify logging
+    expect(logger.info).toHaveBeenCalledWith(
+      expect.stringContaining("No races found after 10am. Waiting until 10am tomorrow"),
+    );
+
+    // Verify return value
+    expect(result).toEqual({
+      browser: mockBrowser,
+      context: mockContext,
+      mainPage: mockPage,
+      openPages: mockOpenPages,
+      upcomingRaces: mockProcessedLinks,
+    });
+  }, 10000);
+
   it("throws error when mainPage is null after reinitialization", async () => {
     // Mock reinitializeBrowserIfNeeded to return null mainPage
     (reinitializeBrowserIfNeeded as jest.Mock).mockResolvedValue({
@@ -318,13 +406,23 @@ describe("runCycle", () => {
       mainPage: mockPage,
     });
 
-    await expect(
-      runCycle({
-        ...mockRunContext,
-        browser: null,
-      }),
-    ).rejects.toThrow("Browser is null when trying to update upcoming races");
-  });
+    // Mock other operations
+    mockPage.goto.mockResolvedValue(null);
+    (acceptCookieConsent as jest.Mock).mockResolvedValue(undefined);
+    (getRaces as jest.Mock).mockResolvedValue(mockRaceLinks);
+    (processDatesToLocalTZ as jest.Mock).mockReturnValue(mockProcessedLinks);
+    (saveProcessedRaceLinks as jest.Mock).mockResolvedValue(undefined);
+    (updateUpcomingRaces as jest.Mock).mockResolvedValue(undefined);
+
+    const runCyclePromise = runCycle({
+      ...mockRunContext,
+      browser: null,
+    });
+
+    await expect(runCyclePromise).rejects.toThrow(
+      "Browser is null when trying to update upcoming races",
+    );
+  }, 10000);
 
   it("handles navigation errors", async () => {
     const navigationError = new Error("Failed to navigate");
