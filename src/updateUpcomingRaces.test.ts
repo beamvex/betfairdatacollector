@@ -2,14 +2,12 @@ import { Page, BrowserContext, Browser } from "@playwright/test";
 import { ProcessedRaceLink } from "./types";
 import { updateApiState } from "./apiServer";
 import { processRace } from "./processRace";
-import { banner } from "./tuitools";
 import logger from "./logger";
 import { updateUpcomingRaces, processAndSort } from "./updateUpcomingRaces";
 
 // Mock dependencies
 jest.mock("./apiServer");
 jest.mock("./processRace");
-jest.mock("./tuitools");
 jest.mock("./logger");
 
 describe("updateUpcomingRaces", () => {
@@ -79,7 +77,6 @@ describe("updateUpcomingRaces", () => {
       updateUpcomingRaces(upcomingRaces, openPages, mockContext, mockPage, mockBrowser),
     ).rejects.toThrow("Stop test");
 
-    expect(banner).toHaveBeenCalled();
     expect(logger.info).toHaveBeenCalledWith("Upcoming races:");
     expect(logger.info).toHaveBeenCalledWith(expect.stringContaining("Race 1"));
     expect(logger.info).toHaveBeenCalledWith(expect.stringContaining("Race 2"));
@@ -171,9 +168,6 @@ describe("updateUpcomingRaces", () => {
 
     const result = await updateUpcomingRaces([], openPages, mockContext, mockPage, mockBrowser);
     expect(result).toEqual([]);
-    expect(banner).toHaveBeenCalled();
-    expect(logger.info).toHaveBeenCalledWith("No upcoming races");
-
     expect(logger.info).toHaveBeenCalledWith("No upcoming races");
     expect(processRace).not.toHaveBeenCalled();
   });
