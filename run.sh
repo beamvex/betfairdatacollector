@@ -6,5 +6,5 @@ docker run -d --rm --name swaggle \
   -p 3000:3000 \
   --env-file .env \
   -e POSTGRES_PASSWORD=${1} \
-  mcr.microsoft.com/playwright:v1.52.0-jammy \
+  mcr.microsoft.com/playwright:v1.53.0-jammy \
   sh test.sh
