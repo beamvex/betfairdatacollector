@@ -1,3 +1,5 @@
+# Secrets
+secret.env
 
 # Playwright
 node_modules/

@@ -12,6 +12,7 @@ export async function updateUpcomingRaces(
   mainPage: Page,
   browser: Browser,
 ) {
+  let loopCounter = 0;
   while (true) {
     const currentTime = new Date();
 
@@ -20,8 +21,8 @@ export async function updateUpcomingRaces(
     let secondsUntilNext;
     ({ nextRace, secondsUntilNext, upcomingRaces } = processAndSort(upcomingRaces, currentTime));
 
-    // Display the first 5 upcoming races
-    if (upcomingRaces.length > 0) {
+    // Display the first 5 upcoming races every 15 loops
+    if (upcomingRaces.length > 0 && loopCounter % 15 === 0) {
       logger.info("Upcoming races:");
       upcomingRaces.slice(0, 5).forEach((race, idx) => {
         const raceTime = new Date(race.timestamp);
@@ -32,10 +33,11 @@ export async function updateUpcomingRaces(
           `${String(idx + 1).padStart(2)}. ${timeStr} | ${race.text.padEnd(25)} | ${secs} seconds`,
         );
       });
-    } else {
+    } else if (upcomingRaces.length === 0) {
       logger.info("No upcoming races");
       return upcomingRaces;
     }
+    loopCounter++;
 
     logger.info(
       `${
