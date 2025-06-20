@@ -1,5 +1,6 @@
 import { Page } from "playwright";
 import logger from "./logger";
+import * as fs from "fs";
 
 export async function login(page: Page): Promise<void> {
   const username = process.env.BETFAIR_USERNAME;
@@ -42,5 +43,12 @@ export async function login(page: Page): Promise<void> {
   } catch (error) {
     logger.error("Failed to login:", error);
     // Continue execution even if login fails
+
+    // save html to file
+    const html = await page.content();
+    fs.writeFileSync(`login-failure-${Date.now()}.html`, html);
+
+    // Take a screenshot after failed login
+    await page.screenshot({ path: `login-failure-${Date.now()}.png` });
   }
 }
