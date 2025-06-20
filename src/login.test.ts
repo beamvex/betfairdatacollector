@@ -81,9 +81,12 @@ describe("login", () => {
         pressSequentially: jest.fn(),
         setInputFiles: jest.fn(),
       }),
+      content: jest.fn().mockResolvedValue("<html></html>"),
+      screenshot: jest.fn().mockResolvedValue(Buffer.from("")),
       waitForSelector: jest.fn().mockResolvedValue(null),
       fill: jest.fn().mockResolvedValue(null),
       click: jest.fn().mockResolvedValue(null),
+      goto: jest.fn(),
     } as unknown as jest.Mocked<Page>;
   });
 

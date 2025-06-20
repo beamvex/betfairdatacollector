@@ -15,3 +15,5 @@ html/
 
 # Code
 coverage/
+
+*.html

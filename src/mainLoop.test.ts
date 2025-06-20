@@ -29,6 +29,11 @@ describe("getUpcomingRaces", () => {
     // Setup mock page
     mockPage = {
       goto: jest.fn().mockResolvedValue(undefined),
+      content: jest.fn().mockResolvedValue("<html></html>"),
+      screenshot: jest.fn().mockResolvedValue(Buffer.from("")),
+      waitForSelector: jest.fn().mockResolvedValue(undefined),
+      click: jest.fn().mockResolvedValue(undefined),
+      locator: jest.fn().mockReturnValue({ count: jest.fn().mockResolvedValue(0) }),
     } as unknown as jest.Mocked<Page>;
 
     // Setup mock race links
@@ -147,7 +152,12 @@ describe("runCycle", () => {
 
     mockPage = {
       close: jest.fn(),
-      goto: jest.fn(),
+      goto: jest.fn().mockResolvedValue(undefined),
+      content: jest.fn().mockResolvedValue("<html></html>"),
+      screenshot: jest.fn().mockResolvedValue(Buffer.from("")),
+      waitForSelector: jest.fn().mockResolvedValue(undefined),
+      click: jest.fn().mockResolvedValue(undefined),
+      locator: jest.fn().mockReturnValue({ count: jest.fn().mockResolvedValue(0) }),
     } as unknown as jest.Mocked<Page>;
 
     mockOpenPages = {};
