@@ -204,6 +204,8 @@ export function updateApiState(state: RunContext) {
   currentState = state;
 }
 
+let server: ReturnType<typeof app.listen> | null = null;
+
 // Function to start the API server
 export function startApiServer() {
   return new Promise<void>((resolve) => {
@@ -215,8 +217,30 @@ export function startApiServer() {
       },
       "Starting API server with configuration",
     );
-    app.listen(port, () => {
+    server = app.listen(port, () => {
       logger.info(`API server listening at http://localhost:${port}`);
+      resolve();
+    });
+  });
+}
+
+// Function to shutdown the API server
+export function shutdownApiServer() {
+  return new Promise<void>((resolve, reject) => {
+    if (!server) {
+      logger.info("API server was not running");
+      resolve();
+      return;
+    }
+
+    server.close((err) => {
+      if (err) {
+        logger.error({ err }, "Error shutting down API server:");
+        reject(err);
+        return;
+      }
+      logger.info("API server shut down successfully");
+      server = null;
       resolve();
     });
   });

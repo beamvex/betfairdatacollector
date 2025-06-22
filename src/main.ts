@@ -1,5 +1,5 @@
 import { runCycle } from "./mainLoop";
-import { startApiServer } from "./apiServer";
+import { startApiServer, shutdownApiServer } from "./apiServer";
 import { handleLoopError } from "./handleerrors";
 import { RunContext } from "./interfaces";
 import { setupBrowser, cleanUp } from "./browser";
@@ -35,6 +35,7 @@ async function main() {
     logger.error({ err: error }, "Critical error in main execution:");
   } finally {
     await cleanUp(runContext);
+    await shutdownApiServer();
   }
 }
 
