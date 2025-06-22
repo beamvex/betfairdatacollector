@@ -16,5 +16,7 @@ html/
 
 # Code
 coverage/
+dist/
 
 *.html
+

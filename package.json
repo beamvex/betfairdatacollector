@@ -6,7 +6,8 @@
     "lint": "eslint src/ --max-warnings=0",
     "test": "jest --coverage --coverageReporters=\"text\" --coverageReporters=\"html\" --coverageThreshold='{\"global\":{\"branches\":90,\"functions\":90,\"lines\":90,\"statements\":90}}'",
     "format": "prettier --write src/",
-    "http-server": "http-server ./"
+    "http-server": "http-server ./",
+    "build": "node build.js"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +21,7 @@
     "@types/node": "^22.15.21",
     "@types/pg": "^8.15.4",
     "@types/supertest": "^6.0.3",
+    "esbuild": "^0.25.5",
     "eslint": "^9.28.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-prettier": "^5.4.1",

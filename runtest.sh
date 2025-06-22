@@ -1,4 +1,5 @@
 #!/bin/bash
+clear
 
 docker build -t datacollector -f datacollector.dockerfile .
 
