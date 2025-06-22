@@ -1,5 +1,6 @@
 # Secrets
 secret.env
+cookies.json
 
 # Playwright
 node_modules/

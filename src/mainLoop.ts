@@ -50,6 +50,12 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
 
   await login(mainPage);
 
+  let test = true;
+
+  if (test) {
+    return handles;
+  }
+
   const upcomingRaces = await getUpcomingRaces(mainPage);
 
   // If no races found and it's after 10am, wait until 10am next day

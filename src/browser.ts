@@ -53,7 +53,7 @@ export async function reinitializeBrowserIfNeeded(runContext: RunContext): Promi
 }
 
 export async function saveCookies(context: BrowserContext) {
-  const cookiesFilePath = path.join(__dirname, "cookies.json");
+  const cookiesFilePath = "cookies.json";
   try {
     const cookies = await context.cookies();
     fs.writeFileSync(cookiesFilePath, JSON.stringify(cookies, null, 2));

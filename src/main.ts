@@ -28,9 +28,9 @@ async function main() {
 
   try {
     await setupBrowser(runContext);
-    while (true) {
-      await mainProcess(runContext);
-    }
+    //    while (true) {
+    await mainProcess(runContext);
+    //    }
   } catch (error) {
     logger.error({ err: error }, "Critical error in main execution:");
   } finally {

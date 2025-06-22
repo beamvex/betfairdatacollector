@@ -1,4 +1,4 @@
-import { Page } from "playwright";
+import { Locator, Page } from "playwright";
 import logger from "./logger";
 import * as fs from "fs";
 
@@ -11,44 +11,76 @@ export async function login(page: Page): Promise<void> {
     return;
   }
 
-  try {
-    try {
-      await page.waitForSelector("a.ssc-depb", { timeout: 5000 });
-    } catch (error) {
-      logger.error("Didnt find deposit button:", error);
-      // Continue execution even if login fails
-    }
+  let loggedIn = false;
+  let loginButton: Locator | undefined = undefined;
 
-    // Check if already logged in by looking for login button
-    const loginButton = await page.locator("#ssc-lis").count();
-    if (loginButton === 0) {
-      logger.info("Already logged in");
+  for (let loginAttempts = 0; loginAttempts < 5; loginAttempts++) {
+    try {
+      for (let i = 0; i < 5; i++) {
+        const inputs = await page.locator("input").all();
+        for (const input of inputs) {
+          const type = await input.getAttribute("type");
+          const value = await input.getAttribute("value");
+          if (type === "submit" && value === "Log In") {
+            loginButton = input;
+            break;
+          }
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+
+      // Check if already logged in by looking for login button
+      if (loginButton === undefined) {
+        logger.info("Already logged in");
+        return;
+      }
+
+      logger.info("Logging in to Betfair...");
+
+      // Wait for and fill login form
+      await page.fill("input[name='username']", username);
+      await page.fill("input[name='password']", password);
+
+      // Submit form
+      await loginButton.click();
+
+      // Wait for login to complete
+      await page.waitForSelector("a.ssc-depb", { timeout: 5000 });
+
+      // Check if logged in
+      for (let i = 0; i < 5; i++) {
+        const spans = await page.locator("span").all();
+        for (const span of spans) {
+          const innerText = await span.innerText();
+          if (innerText === "My Account") {
+            loggedIn = true;
+            break;
+          }
+        }
+        if (loggedIn) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+
+      if (!loggedIn) {
+        throw new Error("Failed to log in to Betfair");
+      }
+
+      logger.info("Successfully logged in to Betfair");
+    } catch (error) {
+      logger.error("Failed to login:", error);
+      // Continue execution even if login failsif
+
+      // save html to file
+      const html = await page.content();
+      fs.writeFileSync(`login-failure-${Date.now()}.html`, html);
+
+      // Take a screenshot after failed login
+      await page.screenshot({ path: `login-failure-${Date.now()}.png` });
+    }
+    if (loggedIn) {
       return;
     }
-
-    logger.info("Logging in to Betfair...");
-
-    // Wait for and fill login form
-    await page.waitForSelector("#ssc-lis");
-    await page.fill("input[name='username']", username);
-    await page.fill("input[name='password']", password);
-
-    // Submit form
-    await page.click("#ssc-lis");
-
-    // Wait for login to complete
-    await page.waitForSelector("a.ssc-depb", { timeout: 5000 });
-
-    logger.info("Successfully logged in to Betfair");
-  } catch (error) {
-    logger.error("Failed to login:", error);
-    // Continue execution even if login fails
-
-    // save html to file
-    const html = await page.content();
-    fs.writeFileSync(`login-failure-${Date.now()}.html`, html);
-
-    // Take a screenshot after failed login
-    await page.screenshot({ path: `login-failure-${Date.now()}.png` });
   }
 }
