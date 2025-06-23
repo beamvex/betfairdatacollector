@@ -1,7 +1,7 @@
 #!/bin/bash
 clear
 
-docker build -t datacollector -f datacollector.dockerfile .
+#docker build -t datacollector -f datacollector.dockerfile .
 
 docker run -it --rm --name datacollector \
   -v $(pwd):$(pwd) \
@@ -10,4 +10,4 @@ docker run -it --rm --name datacollector \
   --env-file .env \
   --env-file secret.env \
   datacollector \
-  sh test.sh
+  sh test.sh src/login.test.ts "performs login successfully"

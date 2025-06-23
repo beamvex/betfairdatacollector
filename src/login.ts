@@ -26,6 +26,10 @@ export async function login(page: Page): Promise<void> {
             break;
           }
         }
+        // found login button lets login then
+        if (loginButton) {
+          break;
+        }
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
 
@@ -74,10 +78,13 @@ export async function login(page: Page): Promise<void> {
 
       // save html to file
       const html = await page.content();
-      fs.writeFileSync(`login-failure-${Date.now()}.html`, html);
+      if (!fs.existsSync("failures")) {
+        fs.mkdirSync("failures");
+      }
+      fs.writeFileSync(`failures/login-failure-${Date.now()}.html`, html);
 
       // Take a screenshot after failed login
-      await page.screenshot({ path: `login-failure-${Date.now()}.png` });
+      await page.screenshot({ path: `failures/login-failure-${Date.now()}.png` });
     }
     if (loggedIn) {
       return;
