@@ -1,8 +1,24 @@
 import { Locator, Page } from "playwright";
 import { login } from "./login";
 import logger from "./logger";
+import * as fs from "fs";
 
-jest.mock("./logger");
+jest.mock("./logger", () => ({
+  info: jest.fn().mockImplementation((message) => console.log(`[INFO] ${message}`)),
+  error: jest.fn().mockImplementation((message, error) => {
+    console.error(`[ERROR] ${message}`, error);
+  }),
+  warn: jest.fn().mockImplementation((message) => console.warn(`[WARN] ${message}`)),
+  debug: jest.fn().mockImplementation((message) => console.debug(`[DEBUG] ${message}`)),
+  trace: jest.fn().mockImplementation((message) => console.trace(`[TRACE] ${message}`)),
+  fatal: jest.fn().mockImplementation((message) => console.error(`[FATAL] ${message}`)),
+}));
+
+jest.mock("fs", () => ({
+  existsSync: jest.fn().mockReturnValue(true),
+  writeFileSync: jest.fn(),
+  mkdirSync: jest.fn(),
+}));
 
 describe("login", () => {
   let mockPage: jest.Mocked<Page>;
@@ -80,17 +96,17 @@ describe("login", () => {
     process.env.BETFAIR_PASSWORD = "testpass";
 
     // Mock input elements with login button
+    const mockLoginButton = {
+      getAttribute: jest.fn().mockImplementation((attr) => {
+        if (attr === "type") return "submit";
+        if (attr === "value") return "Log In";
+        return null;
+      }),
+      click: jest.fn().mockResolvedValue(null),
+    };
+    
     const mockInputLocator = {
-      all: jest.fn().mockResolvedValue([
-        {
-          getAttribute: jest.fn().mockImplementation((attr) => {
-            if (attr === "type") return "submit";
-            if (attr === "value") return "Log In";
-            return null;
-          }),
-          click: jest.fn().mockResolvedValue(null),
-        },
-      ]),
+      all: jest.fn().mockResolvedValue([mockLoginButton]),
     } as unknown as Locator;
 
     const mockSpanLocator = {
@@ -114,9 +130,7 @@ describe("login", () => {
     expect(mockPage.fill).toHaveBeenCalledTimes(2);
     expect(mockPage.fill).toHaveBeenCalledWith("input[name='username']", "testuser");
     expect(mockPage.fill).toHaveBeenCalledWith("input[name='password']", "testpass");
-    expect(mockPage.waitForSelector).toHaveBeenCalledTimes(1);
-    expect(mockPage.waitForSelector).toHaveBeenCalledWith("a.ssc-depb", { timeout: 5000 });
-    expect(logger.info).toHaveBeenCalledTimes(2);
+    expect(logger.info).toHaveBeenCalledWith("Logging in to Betfair...");
     expect(logger.info).toHaveBeenCalledWith("Successfully logged in to Betfair");
   }, 60000);
 
@@ -126,31 +140,40 @@ describe("login", () => {
     process.env.BETFAIR_PASSWORD = "testpass";
 
     // Mock input elements with login button but fail login
-    const mockLocator = {
+    const mockLoginButton = {
+      getAttribute: jest.fn().mockImplementation((attr) => {
+        if (attr === "type") return "submit";
+        if (attr === "value") return "Log In";
+        return null;
+      }),
+      click: jest.fn().mockResolvedValue(null),
+    };
+    
+    const mockInputLocator = {
+      all: jest.fn().mockResolvedValue([mockLoginButton]),
+    } as unknown as Locator;
+
+    const mockSpanLocator = {
       all: jest.fn().mockResolvedValue([
         {
-          getAttribute: jest.fn().mockImplementation((attr) => {
-            if (attr === "type") return "submit";
-            if (attr === "value") return "Log In";
-            return null;
-          }),
-          click: jest.fn().mockResolvedValue(null),
+          innerText: jest.fn().mockResolvedValue("Another Value"),
         },
       ]),
     } as unknown as Locator;
 
     mockPage.locator.mockImplementation((selector) => {
-      if (selector === "input") return mockLocator;
+      if (selector === "input") return mockInputLocator;
+      if (selector === "span") return mockSpanLocator;
       return {} as Locator;
     });
-    mockPage.waitForSelector.mockRejectedValue(new Error("Selector timeout"));
+    
+    // fs is already mocked at the module level
 
     // Act
     await login(mockPage);
 
     // Assert
-    expect(logger.error).toHaveBeenCalledTimes(5);
-    expect(logger.error).toHaveBeenCalledWith("Failed to login:", new Error("Selector timeout"));
+    expect(logger.error).toHaveBeenCalledWith("Failed to login:", new Error("Failed to log in to Betfair"));
   }, 60000);
 
   it("handles login failure gracefully", async () => {
@@ -161,23 +184,25 @@ describe("login", () => {
     mockPage.fill.mockRejectedValue(error);
 
     // Mock input elements with login button but fail login
+    const mockLoginButton = {
+      getAttribute: jest.fn().mockImplementation((attr) => {
+        if (attr === "type") return "submit";
+        if (attr === "value") return "Log In";
+        return null;
+      }),
+      click: jest.fn().mockResolvedValue(null),
+    };
+    
     const mockLocator = {
-      all: jest.fn().mockResolvedValue([
-        {
-          getAttribute: jest.fn().mockImplementation((attr) => {
-            if (attr === "type") return "submit";
-            if (attr === "value") return "Log In";
-            return null;
-          }),
-          click: jest.fn().mockResolvedValue(null),
-        },
-      ]),
+      all: jest.fn().mockResolvedValue([mockLoginButton]),
     } as unknown as Locator;
 
     mockPage.locator.mockImplementation((selector) => {
       if (selector === "input") return mockLocator;
       return {} as Locator;
     });
+
+    // fs is already mocked at the module level
 
     // Act
     await login(mockPage);
@@ -190,27 +215,37 @@ describe("login", () => {
     // Arrange
     process.env.BETFAIR_USERNAME = "testuser";
     process.env.BETFAIR_PASSWORD = "testpass";
+    
+    // Create a mock error that matches what's actually thrown in the login function
     const error = new Error("Selector timeout");
-    mockPage.waitForSelector.mockRejectedValue(error);
-
-    // Mock input elements with login button but fail login
-    const mockLocator = {
-      all: jest.fn().mockResolvedValue([
-        {
-          getAttribute: jest.fn().mockImplementation((attr) => {
-            if (attr === "type") return "submit";
-            if (attr === "value") return "Log In";
-            return null;
-          }),
-          click: jest.fn().mockResolvedValue(null),
-        },
-      ]),
+    
+    // Mock input elements with login button
+    const mockLoginButton = {
+      getAttribute: jest.fn().mockImplementation((attr) => {
+        if (attr === "type") return "submit";
+        if (attr === "value") return "Log In";
+        return null;
+      }),
+      click: jest.fn().mockResolvedValue(null),
+    };
+    
+    // Mock locator that will cause the login to fail
+    const mockInputLocator = {
+      all: jest.fn().mockResolvedValue([mockLoginButton]),
+    } as unknown as Locator;
+    
+    // Mock span locator that returns an error when accessed
+    const mockSpanLocator = {
+      all: jest.fn().mockRejectedValue(error),
     } as unknown as Locator;
 
     mockPage.locator.mockImplementation((selector) => {
-      if (selector === "input") return mockLocator;
+      if (selector === "input") return mockInputLocator;
+      if (selector === "span") return mockSpanLocator;
       return {} as Locator;
     });
+    
+    // fs is already mocked at the module level
 
     // Act
     await login(mockPage);

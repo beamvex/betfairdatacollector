@@ -48,9 +48,6 @@ export async function login(page: Page): Promise<void> {
       // Submit form
       await loginButton.click();
 
-      // Wait for login to complete
-      await page.waitForSelector("a.ssc-depb", { timeout: 5000 });
-
       // Check if logged in
       for (let i = 0; i < 5; i++) {
         const spans = await page.locator("span").all();

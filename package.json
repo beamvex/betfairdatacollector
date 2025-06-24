@@ -47,6 +47,7 @@
     "express-handlebars": "^8.0.3",
     "pg": "^8.16.0",
     "pino": "^9.7.0",
+    "pino-pretty": "^13.0.0",
     "playwright-extra": "^4.3.6",
     "puppeteer-extra-plugin-stealth": "^2.11.2"
   }

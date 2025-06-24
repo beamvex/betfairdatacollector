@@ -58,8 +58,8 @@ describe("setupBrowser", () => {
       use: jest.fn(),
     } as unknown as typeof chromium;
     runContext = { browser: null, context: null, mainPage: null, upcomingRaces: [], openPages: {} };
-    (path.join as jest.Mock).mockReturnValue("/mock/cookies.json");
-    cookiesFilePath = "/mock/cookies.json";
+    (path.join as jest.Mock).mockReturnValue("cookies.json");
+    cookiesFilePath = "cookies.json";
   });
 
   describe("setupBrowser", () => {
