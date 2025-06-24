@@ -60,7 +60,10 @@ describe("login", () => {
       ]),
     } as unknown as Locator;
 
-    mockPage.locator.mockReturnValue(mockLocator);
+    mockPage.locator.mockImplementation((selector) => {
+      if (selector === "input") return mockLocator;
+      return {} as Locator;
+    });
 
     // Act
     await login(mockPage);
@@ -77,7 +80,7 @@ describe("login", () => {
     process.env.BETFAIR_PASSWORD = "testpass";
 
     // Mock input elements with login button
-    const mockLocator = {
+    const mockInputLocator = {
       all: jest.fn().mockResolvedValue([
         {
           getAttribute: jest.fn().mockImplementation((attr) => {
@@ -90,7 +93,19 @@ describe("login", () => {
       ]),
     } as unknown as Locator;
 
-    mockPage.locator.mockReturnValue(mockLocator);
+    const mockSpanLocator = {
+      all: jest.fn().mockResolvedValue([
+        {
+          innerText: jest.fn().mockResolvedValue("My Account"),
+        },
+      ]),
+    } as unknown as Locator;
+
+    mockPage.locator.mockImplementation((selector) => {
+      if (selector === "input") return mockInputLocator;
+      if (selector === "span") return mockSpanLocator;
+      return {} as Locator;
+    });
 
     // Act
     await login(mockPage);
@@ -101,7 +116,7 @@ describe("login", () => {
     expect(mockPage.fill).toHaveBeenCalledWith("input[name='password']", "testpass");
     expect(mockPage.waitForSelector).toHaveBeenCalledTimes(1);
     expect(mockPage.waitForSelector).toHaveBeenCalledWith("a.ssc-depb", { timeout: 5000 });
-    expect(logger.info).toHaveBeenCalledTimes(1);
+    expect(logger.info).toHaveBeenCalledTimes(2);
     expect(logger.info).toHaveBeenCalledWith("Successfully logged in to Betfair");
   }, 60000);
 
@@ -124,7 +139,10 @@ describe("login", () => {
       ]),
     } as unknown as Locator;
 
-    mockPage.locator.mockReturnValue(mockLocator);
+    mockPage.locator.mockImplementation((selector) => {
+      if (selector === "input") return mockLocator;
+      return {} as Locator;
+    });
     mockPage.waitForSelector.mockRejectedValue(new Error("Selector timeout"));
 
     // Act
@@ -142,6 +160,25 @@ describe("login", () => {
     const error = new Error("Login failed");
     mockPage.fill.mockRejectedValue(error);
 
+    // Mock input elements with login button but fail login
+    const mockLocator = {
+      all: jest.fn().mockResolvedValue([
+        {
+          getAttribute: jest.fn().mockImplementation((attr) => {
+            if (attr === "type") return "submit";
+            if (attr === "value") return "Log In";
+            return null;
+          }),
+          click: jest.fn().mockResolvedValue(null),
+        },
+      ]),
+    } as unknown as Locator;
+
+    mockPage.locator.mockImplementation((selector) => {
+      if (selector === "input") return mockLocator;
+      return {} as Locator;
+    });
+
     // Act
     await login(mockPage);
 
@@ -155,6 +192,25 @@ describe("login", () => {
     process.env.BETFAIR_PASSWORD = "testpass";
     const error = new Error("Selector timeout");
     mockPage.waitForSelector.mockRejectedValue(error);
+
+    // Mock input elements with login button but fail login
+    const mockLocator = {
+      all: jest.fn().mockResolvedValue([
+        {
+          getAttribute: jest.fn().mockImplementation((attr) => {
+            if (attr === "type") return "submit";
+            if (attr === "value") return "Log In";
+            return null;
+          }),
+          click: jest.fn().mockResolvedValue(null),
+        },
+      ]),
+    } as unknown as Locator;
+
+    mockPage.locator.mockImplementation((selector) => {
+      if (selector === "input") return mockLocator;
+      return {} as Locator;
+    });
 
     // Act
     await login(mockPage);

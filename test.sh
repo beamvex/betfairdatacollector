@@ -4,7 +4,7 @@ set -e
 
 #npm run lint
 
-npm run test -- "$1" -t "$2"
+npm run test 
 
 #npm run build
 

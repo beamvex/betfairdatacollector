@@ -10,4 +10,4 @@ docker run -it --rm --name datacollector \
   --env-file .env \
   --env-file secret.env \
   datacollector \
-  sh test.sh src/login.test.ts "performs login successfully"
+  sh test.sh src/login.test.ts 
