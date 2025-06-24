@@ -217,6 +217,7 @@ export function startApiServer() {
       },
       "Starting API server with configuration",
     );
+
     server = app.listen(port, () => {
       logger.info(`API server listening at http://localhost:${port}`);
       resolve();

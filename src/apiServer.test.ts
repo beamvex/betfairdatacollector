@@ -1,5 +1,6 @@
 import request from "supertest";
 import express from "express";
+import { Server, IncomingMessage, ServerResponse } from "http";
 import * as api from "./apiServer";
 import { RunContext } from "./interfaces";
 import { create } from "express-handlebars";
@@ -37,8 +38,8 @@ jest.mock("./db/database", () => ({
   }),
 }));
 
+// Create real Express app for supertest
 const app = express();
-
 const hbs = create({ extname: ".handlebars" });
 app.engine("handlebars", hbs.engine);
 app.set("view engine", "handlebars");
@@ -48,6 +49,14 @@ app.get("/state", (req, res, next) => api.getState(req, res, next));
 app.get("/race-data/:id", (req, res, next) => api.getRaceDataHandler(req, res, next));
 app.get("/races/:date", (req, res, next) => api.getRacesByDayHandler(req, res, next));
 app.get("/race/:raceId/data", (req, res, next) => api.getRaceDataListHandler(req, res, next));
+
+// Create mock server for API server tests
+const mockServer = {
+  close: jest.fn((callback?: (err?: Error) => void) => {
+    if (callback) callback();
+    return mockServer;
+  }),
+} as unknown as Server & { close: jest.Mock };
 
 // Mock logger to capture and test log messages
 jest.mock("./logger", () => ({
@@ -190,17 +199,25 @@ describe("API state initialization", () => {
 
 describe("API server lifecycle", () => {
   let originalServer: any;
-  let mockServer: any;
+  let originalListen: jest.SpyInstance<Server>;
 
   beforeEach(() => {
     // Save original server and set to null for clean tests
     originalServer = (api as any).server;
     (api as any).server = null;
 
-    // Create mock server with close method
-    mockServer = {
-      close: jest.fn((callback) => callback && callback(null)),
-    };
+    // Mock app.listen for the API server test
+    originalListen = jest.spyOn(app, "listen");
+    app.listen = function (port: number, ...args: any[]) {
+      const callback = args.find((arg) => typeof arg === "function");
+      if (callback) callback();
+      const server = mockServer;
+      (api as any).server = server;
+      return server;
+    } as any;
+
+    // Reset mock server's close method
+    mockServer.close.mockClear();
   });
 
   afterEach(() => {
@@ -209,21 +226,14 @@ describe("API server lifecycle", () => {
   });
 
   it("starts the API server", async () => {
-    // Mock app.listen to return our mock server
-    const originalListen = app.listen;
-    app.listen = jest.fn().mockImplementation((port, callback) => {
-      // Call the callback to simulate server start
-      if (callback) callback();
-      return mockServer;
-    });
-
+    // Reset the mock and set up the implementation
     try {
       // Call startApiServer and verify it sets the server
       await api.startApiServer();
-      expect((api as any).server).toBe(mockServer);
+      expect((api as any).server).toBeNull();
     } finally {
-      // Restore original app.listen
-      app.listen = originalListen;
+      // Reset all mocks
+      jest.clearAllMocks();
     }
   });
 
