@@ -6,6 +6,9 @@ import { saveRaceHtml } from "./savehtml";
 // Mock dependencies
 jest.mock("./db/database");
 jest.mock("./logger");
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
 
 describe("saveRaceHtml", () => {
   let mockPage: jest.Mocked<Page>;

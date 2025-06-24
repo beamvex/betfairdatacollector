@@ -1,6 +1,7 @@
 import { Locator, Page } from "playwright";
 import logger from "./logger";
 import * as fs from "fs";
+import { sleep } from "./utils/sleep";
 
 export async function login(page: Page): Promise<void> {
   const username = process.env.BETFAIR_USERNAME;
@@ -30,7 +31,7 @@ export async function login(page: Page): Promise<void> {
         if (loginButton) {
           break;
         }
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await sleep(1000);
       }
 
       // Check if already logged in by looking for login button
@@ -61,7 +62,7 @@ export async function login(page: Page): Promise<void> {
         if (loggedIn) {
           break;
         }
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await sleep(1000);
       }
 
       if (!loggedIn) {

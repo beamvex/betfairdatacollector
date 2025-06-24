@@ -13,6 +13,9 @@ import { updateUpcomingRaces } from "./updateUpcomingRaces";
 // Mock dependencies
 jest.mock("./getraces");
 jest.mock("./processDatesToLocalTZ");
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
 jest.mock("./db/database");
 jest.mock("./logger");
 jest.mock("./browser");

@@ -1,6 +1,9 @@
 import { Page } from "playwright";
 import { acceptCookieConsent } from "./cookies";
 import logger from "./logger";
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
 
 // Mock the logger to avoid actual logging during tests
 jest.mock("./logger", () => ({

@@ -1,7 +1,8 @@
-import { Page, Browser, BrowserContext } from "@playwright/test";
+import { Browser, BrowserContext, Page } from "playwright";
+import logger from "./logger";
 import { RunContext } from "./interfaces";
 import { setupBrowser } from "./browser";
-import logger from "./logger";
+import { sleep } from "./utils/sleep";
 
 export async function handleLoopError(error: unknown, runContext: RunContext) {
   logger.error("Error in main loop:", error);
@@ -65,6 +66,6 @@ export async function handleError(
   openPages = {};
 
   // Wait 10 seconds before retrying
-  await new Promise((resolve) => setTimeout(resolve, 10000));
+  await sleep(10000);
   return { openPages, context, mainPage, browser };
 }

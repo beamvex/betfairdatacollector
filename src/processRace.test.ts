@@ -7,6 +7,9 @@ import { processRace } from "./processRace";
 // Mock dependencies
 jest.mock("./savehtml");
 jest.mock("./logger");
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
 
 describe("processRace", () => {
   let mockPage: jest.Mocked<Page>;

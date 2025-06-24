@@ -2,6 +2,11 @@ import { Page } from "@playwright/test";
 import { getRaces } from "./getraces";
 import logger from "./logger";
 
+// Mock the sleep utility
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
+
 // Mock the logger
 jest.mock("./logger", () => ({
   __esModule: true,

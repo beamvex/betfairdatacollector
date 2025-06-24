@@ -17,6 +17,10 @@ jest.mock("./browser", () => ({
   setupBrowser: jest.fn(),
 }));
 
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
+
 describe("handleError", () => {
   jest.setTimeout(15000);
   let mockBrowser: jest.Mocked<Browser>;
@@ -28,6 +32,9 @@ describe("handleError", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+
+    // Reset all mocks
+    jest.resetAllMocks();
 
     // Create mock browser and context
     mockBrowser = {

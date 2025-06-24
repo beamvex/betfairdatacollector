@@ -4,6 +4,10 @@ import * as api from "./apiServer";
 import { RunContext } from "./interfaces";
 import { create } from "express-handlebars";
 
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
+
 jest.mock("./db/database", () => ({
   getRaceData: jest.fn(async (id) => (id === 1 ? { id: 1, html: "<div>Race 1</div>" } : null)),
   getRacesByDay: jest.fn(async (date) =>

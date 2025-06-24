@@ -8,6 +8,9 @@ import { setup, acceptCookieConsent } from "./setup";
 jest.mock("fs");
 jest.mock("path");
 jest.mock("./logger");
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
 
 describe("setup", () => {
   let mockBrowser: jest.Mocked<Browser>;

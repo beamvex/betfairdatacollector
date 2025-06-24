@@ -9,6 +9,9 @@ import { updateUpcomingRaces, processAndSort } from "./updateUpcomingRaces";
 jest.mock("./apiServer");
 jest.mock("./processRace");
 jest.mock("./logger");
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
 
 describe("updateUpcomingRaces", () => {
   let mockPage: jest.Mocked<Page>;

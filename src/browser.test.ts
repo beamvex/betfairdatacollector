@@ -11,6 +11,9 @@ import type { chromium } from "playwright-extra";
 jest.mock("./logger");
 jest.mock("fs");
 jest.mock("path");
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
 
 let mockClose: jest.Mock;
 let mockIsConnected: jest.Mock;

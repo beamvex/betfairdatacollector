@@ -10,6 +10,11 @@ import {
   getRacesByDay,
 } from "./database";
 
+// Mock sleep utility
+jest.mock("../utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
+
 // Mock pg Pool
 jest.mock("pg", () => {
   const mockPool = {

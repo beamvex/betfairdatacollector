@@ -2,6 +2,10 @@ import { processDatesToLocalTZ } from "./processDatesToLocalTZ";
 import { RaceLink } from "./types";
 import { advanceTo, clear } from "jest-date-mock";
 
+jest.mock("./utils/sleep", () => ({
+  sleep: jest.fn().mockResolvedValue(undefined),
+}));
+
 describe("processDatesToLocalTZ", () => {
   afterEach(() => {
     clear();
