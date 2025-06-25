@@ -138,6 +138,8 @@ describe("login", () => {
     // Arrange
     process.env.BETFAIR_USERNAME = "testuser";
     process.env.BETFAIR_PASSWORD = "testpass";
+    const error = new Error("Login failed");
+    mockPage.fill.mockRejectedValue(error);
 
     // Mock input elements with login button but fail login
     const mockLoginButton = {
@@ -173,10 +175,7 @@ describe("login", () => {
     await login(mockPage);
 
     // Assert
-    expect(logger.error).toHaveBeenCalledWith(
-      "Failed to login:",
-      new Error("Failed to log in to Betfair"),
-    );
+    expect(logger.error).toHaveBeenCalledWith({ err: error }, "Failed to login");
   }, 60000);
 
   it("handles login failure gracefully", async () => {
@@ -211,7 +210,7 @@ describe("login", () => {
     await login(mockPage);
 
     // Assert
-    expect(logger.error).toHaveBeenCalledWith("Failed to login:", error);
+    expect(logger.error).toHaveBeenCalledWith({ err: error }, "Failed to login");
   });
 
   it("handles selector wait failure", async () => {
@@ -254,6 +253,6 @@ describe("login", () => {
     await login(mockPage);
 
     // Assert
-    expect(logger.error).toHaveBeenCalledWith("Failed to login:", error);
+    expect(logger.error).toHaveBeenCalledWith({ err: error }, "Failed to login");
   });
 });

@@ -79,7 +79,7 @@ export async function login(page: Page): Promise<void> {
 
       logger.info("Successfully logged in to Betfair");
     } catch (error) {
-      logger.error("Failed to login:", error);
+      logger.error({ err: error }, "Failed to login");
       // Continue execution even if login failsif
 
       // save html to file
