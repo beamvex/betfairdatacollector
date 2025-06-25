@@ -43,17 +43,23 @@ export async function login(page: Page): Promise<void> {
       logger.info("Logging in to Betfair...");
 
       // Wait for and fill login form
+      logger.info("Filling login form");
       await page.fill("input[name='username']", username);
+      logger.info("Filling password");
       await page.fill("input[name='password']", password);
 
       // Submit form
+      logger.info("Submitting form");
       await loginButton.click();
 
       // Check if logged in
+      logger.info("Checking if logged in");
       for (let i = 0; i < 5; i++) {
         const spans = await page.locator("span").all();
         for (const span of spans) {
+          logger.info("Checking span");
           const innerText = await span.innerText();
+          logger.info("Span text: " + innerText);
           if (innerText === "My Account") {
             loggedIn = true;
             break;
@@ -62,10 +68,12 @@ export async function login(page: Page): Promise<void> {
         if (loggedIn) {
           break;
         }
+        logger.info("Not logged in yet");
         await sleep(1000);
       }
 
       if (!loggedIn) {
+        logger.info("Failed to log in to Betfair");
         throw new Error("Failed to log in to Betfair");
       }
 
