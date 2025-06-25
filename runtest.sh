@@ -1,7 +1,7 @@
 #!/bin/bash
 clear
 
-#docker build -t datacollector -f datacollector.dockerfile .
+docker build -t datacollector -f datacollector.dockerfile .
 
 docker run -it --rm --name datacollector \
   -v $(pwd):$(pwd) \

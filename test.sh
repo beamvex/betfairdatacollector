@@ -2,10 +2,10 @@
 
 set -e
 
-#npm run lint
+npm run lint
 
 npm run test 
 
-#npm run build
+npm run build
 
-#node dist/main.js
+node dist/main.js

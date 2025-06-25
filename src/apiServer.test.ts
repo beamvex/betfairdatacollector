@@ -1,6 +1,6 @@
 import request from "supertest";
 import express from "express";
-import { Server, IncomingMessage, ServerResponse } from "http";
+import { Server } from "http";
 import * as api from "./apiServer";
 import { RunContext } from "./interfaces";
 import { create } from "express-handlebars";
@@ -198,23 +198,33 @@ describe("API state initialization", () => {
 });
 
 describe("API server lifecycle", () => {
-  let originalServer: any;
-  let originalListen: jest.SpyInstance<Server>;
+  let originalServer: Server;
 
   beforeEach(() => {
     // Save original server and set to null for clean tests
-    originalServer = (api as any).server;
-    (api as any).server = null;
+    originalServer = (api as unknown as { server: Server }).server;
+    (api as unknown as { server?: Server }).server = undefined;
 
     // Mock app.listen for the API server test
-    originalListen = jest.spyOn(app, "listen");
-    app.listen = function (port: number, ...args: any[]) {
-      const callback = args.find((arg) => typeof arg === "function");
+    const listen = function (
+      port: number,
+      hostname?: string,
+      backlog?: number,
+      callback?: (err?: Error) => void,
+    ): Server {
+      if (typeof hostname === "function") {
+        callback = hostname;
+        hostname = undefined;
+      } else if (typeof backlog === "function") {
+        callback = backlog;
+        backlog = undefined;
+      }
       if (callback) callback();
       const server = mockServer;
-      (api as any).server = server;
+      (api as unknown as { server?: Server }).server = server;
       return server;
-    } as any;
+    };
+    app.listen = listen as typeof app.listen;
 
     // Reset mock server's close method
     mockServer.close.mockClear();
@@ -222,7 +232,7 @@ describe("API server lifecycle", () => {
 
   afterEach(() => {
     // Restore original server
-    (api as any).server = originalServer;
+    (api as unknown as { server?: Server }).server = originalServer;
   });
 
   it("starts the API server", async () => {
@@ -230,43 +240,10 @@ describe("API server lifecycle", () => {
     try {
       // Call startApiServer and verify it sets the server
       await api.startApiServer();
-      expect((api as any).server).toBeNull();
+      expect((api as unknown as { server?: Server }).server).toBeUndefined();
     } finally {
       // Reset all mocks
       jest.clearAllMocks();
     }
   });
-
-  /*
-  it("shuts down the API server when it's running", async () => {
-    // Set up mock server
-    (api as any).server = mockServer;
-    
-    // Call shutdownApiServer and verify it calls server.close
-    await api.shutdownApiServer();
-    expect(mockServer.close).toHaveBeenCalled();
-    expect((api as any).server).toBeNull();
-  });
-  
-  it("handles case when server is not running during shutdown", async () => {
-    // Ensure server is null
-    (api as any).server = null;
-    
-    // Should not throw an error
-    await api.shutdownApiServer();
-  });
-  
-  it("handles error during server shutdown", async () => {
-    // Create mock server that errors on close
-    const errorServer = {
-      close: jest.fn((callback) => callback && callback(new Error("Test shutdown error")))
-    };
-    
-    // Set up mock server
-    (api as any).server = errorServer;
-    
-    // Should reject with the error
-    await expect(api.shutdownApiServer()).rejects.toThrow("Test shutdown error");
-  });
-  */
 });

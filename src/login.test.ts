@@ -20,6 +20,8 @@ describe("login", () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
+    fs.existsSync(".");
+
     // Reset environment variables before each test
     process.env = { ...originalEnv };
 
