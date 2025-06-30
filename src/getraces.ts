@@ -13,7 +13,7 @@ export async function getRaces(mainPage: Page) {
       await mainPage.waitForSelector("a.race-link", { timeout });
     } catch (error) {
       // If timeout occurs waiting for race links
-      logger.warn({ err: error });
+      logger.warn({ err: error }, "Timeout waiting for race links");
       return [];
     }
 
