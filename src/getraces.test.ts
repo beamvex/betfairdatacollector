@@ -12,6 +12,8 @@ jest.mock("./logger", () => ({
   __esModule: true,
   default: {
     info: jest.fn(),
+    error: jest.fn(),
+    warn: jest.fn(),
   },
 }));
 
@@ -55,7 +57,7 @@ describe("getRaces", () => {
     const result = await getRaces(mockPage);
 
     // Verify the selector wait
-    expect(mockPage.waitForSelector).toHaveBeenCalledWith("a.race-link");
+    expect(mockPage.waitForSelector).toHaveBeenCalledWith("a.race-link", { timeout: 30000 });
 
     // Verify the extracted links
     expect(result).toEqual([
@@ -106,10 +108,12 @@ describe("getRaces", () => {
 
   it("handles selector wait failure", async () => {
     // Mock waitForSelector to fail
-    mockPage.waitForSelector.mockRejectedValue(new Error("Timeout"));
+    const error = new Error("Timeout");
+    mockPage.waitForSelector.mockRejectedValue(error);
 
-    await expect(getRaces(mockPage)).rejects.toThrow("Timeout");
-    expect(logger.info).toHaveBeenCalledWith("Waiting for race links...");
+    const result = await getRaces(mockPage);
+    expect(result).toEqual([]);
+    expect(logger.warn).toHaveBeenCalledWith({ err: error }, "Timeout waiting for race links");
   });
 
   it("returns empty array when no links found", async () => {
