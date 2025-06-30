@@ -5,8 +5,8 @@ export async function acceptCookieConsent(page: Page) {
   logger.info("Checking for cookie consent banner...");
   try {
     await page.waitForLoadState("domcontentloaded", { timeout: 10000 });
-    const button = page.locator("#onetrust-accept-btn-handler");
-    if (await button.isVisible({ timeout: 5000 })) {
+    const button = await page.waitForSelector("#onetrust-accept-btn-handler", { timeout: 5000 });
+    if (button) {
       logger.info("Cookie consent button found. Clicking...");
       await button.click();
       await page.waitForLoadState("networkidle", { timeout: 15000 });

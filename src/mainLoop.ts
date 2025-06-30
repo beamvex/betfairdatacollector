@@ -8,7 +8,7 @@ import { login } from "./login";
 
 import { RunContext } from "./interfaces";
 import { Page } from "@playwright/test";
-import { reinitializeBrowserIfNeeded } from "./browser";
+import { reinitializeBrowserIfNeeded, saveCookies } from "./browser";
 import logger from "./logger";
 
 export async function getUpcomingRaces(mainPage: Page): Promise<ProcessedRaceLink[]> {
@@ -49,6 +49,8 @@ export async function runCycle(handles: RunContext): Promise<RunContext> {
   logger.info("Successfully navigated to race listing page.");
 
   await login(mainPage);
+
+  await saveCookies(context);
 
   const upcomingRaces = await getUpcomingRaces(mainPage);
 

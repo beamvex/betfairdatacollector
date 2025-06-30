@@ -19,7 +19,7 @@ export async function setupBrowser(runContext: RunContext): Promise<void> {
   });
 
   // Load cookies if they exist
-  const cookiesFilePath = path.join(__dirname, "cookies.json");
+  const cookiesFilePath = "cookies.json";
   try {
     if (fs.existsSync(cookiesFilePath)) {
       const cookies = JSON.parse(fs.readFileSync(cookiesFilePath, "utf8"));
