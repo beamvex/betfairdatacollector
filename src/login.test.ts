@@ -3,7 +3,16 @@ import { login } from "./login";
 import logger from "./logger";
 import * as fs from "fs";
 
-jest.mock("./logger");
+jest.mock("./logger", () => ({
+  info: jest.fn().mockImplementation((...args) => {
+    // eslint-disable-next-line no-console
+    console.log("info", args);
+  }),
+  error: jest.fn().mockImplementation((...args) => {
+    // eslint-disable-next-line no-console
+    console.log("error", args);
+  }),
+}));
 
 jest.mock("fs", () => ({
   existsSync: jest.fn().mockReturnValue(true),

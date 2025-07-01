@@ -11,7 +11,7 @@ const logger = pino({
         }
       : undefined,
   // In test environment, disable actual logging to keep test output clean
-  enabled: process.env.NODE_ENV !== "test",
+  //enabled: process.env.NODE_ENV !== "test",
 });
 
 export default logger;
