@@ -3,14 +3,21 @@ import logger from "./logger";
 import * as fs from "fs";
 import { sleep } from "./utils/sleep";
 
+const loggy = console;
+
 export async function login(page: Page): Promise<void> {
   const username = process.env.BETFAIR_USERNAME;
   const password = process.env.BETFAIR_PASSWORD;
+
+  loggy.info("Logging in to Betfair");
 
   if (!username || !password) {
     logger.info("No login credentials provided, continuing as guest");
     return;
   }
+
+  loggy.info("Username: " + username);
+  loggy.info("Password: " + password);
 
   let loggedIn = false;
   let loginButton: Locator | undefined = undefined;
@@ -18,6 +25,7 @@ export async function login(page: Page): Promise<void> {
   for (let loginAttempts = 0; loginAttempts < 5; loginAttempts++) {
     try {
       loggedIn = await isLoggedIn(page);
+      loggy.info("Logged in: " + loggedIn);
       if (loggedIn) {
         logger.info("Already logged in");
         return;
@@ -69,6 +77,7 @@ export async function login(page: Page): Promise<void> {
       logger.info("Successfully logged in to Betfair");
     } catch (error) {
       logger.error({ err: error }, "Failed to login");
+      loggy.error({ err: error }, "Failed to login");
       // Continue execution even if login failsif
 
       // save html to file
@@ -90,8 +99,10 @@ export async function login(page: Page): Promise<void> {
 async function isLoggedIn(page: Page) {
   let loggedIn = false;
   logger.info("Checking if logged in");
+  loggy.info("Checking if logged in");
   for (let i = 0; i < 5; i++) {
     const spans = await page.locator("span").all();
+    loggy.info("got the spans mate");
     for (const span of spans) {
       const innerText = await span.innerText();
       if (innerText === "My Account") {
