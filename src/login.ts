@@ -17,6 +17,12 @@ export async function login(page: Page): Promise<void> {
 
   for (let loginAttempts = 0; loginAttempts < 5; loginAttempts++) {
     try {
+      loggedIn = await isLoggedIn(page);
+      if (loggedIn) {
+        logger.info("Already logged in");
+        return;
+      }
+
       for (let i = 0; i < 5; i++) {
         const inputs = await page.locator("input").all();
         for (const input of inputs) {
@@ -53,24 +59,7 @@ export async function login(page: Page): Promise<void> {
       await loginButton.click();
 
       // Check if logged in
-      logger.info("Checking if logged in");
-      for (let i = 0; i < 5; i++) {
-        const spans = await page.locator("span").all();
-        for (const span of spans) {
-          logger.info("Checking span");
-          const innerText = await span.innerText();
-          logger.info("Span text: " + innerText);
-          if (innerText === "My Account") {
-            loggedIn = true;
-            break;
-          }
-        }
-        if (loggedIn) {
-          break;
-        }
-        logger.info("Not logged in yet");
-        await sleep(1000);
-      }
+      loggedIn = await isLoggedIn(page);
 
       if (!loggedIn) {
         logger.info("Failed to log in to Betfair");
@@ -96,4 +85,25 @@ export async function login(page: Page): Promise<void> {
       return;
     }
   }
+}
+
+async function isLoggedIn(page: Page) {
+  let loggedIn = false;
+  logger.info("Checking if logged in");
+  for (let i = 0; i < 5; i++) {
+    const spans = await page.locator("span").all();
+    for (const span of spans) {
+      const innerText = await span.innerText();
+      if (innerText === "My Account") {
+        loggedIn = true;
+        break;
+      }
+    }
+    if (loggedIn) {
+      break;
+    }
+    logger.info("Not logged in yet");
+    await sleep(1000);
+  }
+  return loggedIn;
 }

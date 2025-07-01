@@ -76,8 +76,17 @@ describe("login", () => {
       ]),
     } as unknown as Locator;
 
+    const mockSpanLocator = {
+      all: jest.fn().mockResolvedValue([
+        {
+          innerText: jest.fn().mockResolvedValue("My Account"),
+        },
+      ]),
+    } as unknown as Locator;
+
     mockPage.locator.mockImplementation((selector) => {
       if (selector === "input") return mockLocator;
+      if (selector === "span") return mockSpanLocator;
       return {} as Locator;
     });
 
@@ -85,7 +94,7 @@ describe("login", () => {
     await login(mockPage);
 
     // Assert
-    expect(mockPage.locator).toHaveBeenCalledTimes(5);
+    expect(mockPage.locator).toHaveBeenCalledTimes(1);
     expect(logger.info).toHaveBeenCalledWith("Already logged in");
     expect(mockPage.fill).not.toHaveBeenCalled();
   }, 60000);
@@ -109,6 +118,7 @@ describe("login", () => {
       all: jest.fn().mockResolvedValue([mockLoginButton]),
     } as unknown as Locator;
 
+    /*
     const mockSpanLocator = {
       all: jest.fn().mockResolvedValue([
         {
@@ -116,10 +126,18 @@ describe("login", () => {
         },
       ]),
     } as unknown as Locator;
-
+    */
+    //let times = 0;
     mockPage.locator.mockImplementation((selector) => {
       if (selector === "input") return mockInputLocator;
-      if (selector === "span") return mockSpanLocator;
+      /*
+      if (selector === "span") {
+        times++;
+        if (times === 16) {
+          return mockSpanLocator;
+        }
+      }
+      */
       return {} as Locator;
     });
 
