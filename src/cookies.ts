@@ -16,8 +16,8 @@ export async function acceptCookieConsent(page: Page) {
     }
   } catch (error) {
     logger.error(
+      error,
       "Could not accept cookie consent (this might be okay if no banner appeared):",
-      (error as Error).message,
     );
   }
 }

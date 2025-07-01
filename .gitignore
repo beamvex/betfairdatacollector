@@ -21,3 +21,5 @@ dist/
 *.html
 
 tmp/
+
+cookies.json

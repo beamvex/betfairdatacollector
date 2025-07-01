@@ -3,7 +3,6 @@ import { RunContext } from "./interfaces";
 import { chromium } from "playwright-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
 import * as fs from "fs";
-import * as path from "path";
 import logger from "./logger";
 
 export async function setupBrowser(runContext: RunContext): Promise<void> {
