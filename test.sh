@@ -4,8 +4,8 @@ set -e
 
 npm run lint
 
-npm run test -- src/login.test.ts -t "handles login failure gracefully"
+npm run test 
 
-#npm run build
+npm run build
 
-#node dist/main.js
+node dist/main.js

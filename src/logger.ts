@@ -1,5 +1,7 @@
 import pino from "pino";
 
+export const loggy = console;
+
 // Create a logger with appropriate configuration based on environment
 const logger = pino({
   level: process.env.LOG_LEVEL || "info",

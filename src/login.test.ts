@@ -3,8 +3,6 @@ import { login } from "./login";
 import logger from "./logger";
 import * as fs from "fs";
 
-const loggy = console;
-
 jest.mock("./logger", () => ({
   info: jest.fn().mockImplementation((...args) => {
     // eslint-disable-next-line no-console
@@ -57,7 +55,6 @@ describe("login", () => {
   });
 
   it("skips login when no credentials provided", async () => {
-    loggy.info("skips login when no credentials provided");
     // Arrange
     delete process.env.BETFAIR_USERNAME;
     delete process.env.BETFAIR_PASSWORD;
@@ -71,7 +68,6 @@ describe("login", () => {
   });
 
   it("skips login when already logged in", async () => {
-    loggy.info("skips login when already logged in");
     // Arrange
     process.env.BETFAIR_USERNAME = "testuser";
     process.env.BETFAIR_PASSWORD = "testpass";
@@ -113,7 +109,6 @@ describe("login", () => {
   }, 60000);
 
   it("performs login successfully", async () => {
-    loggy.info("performs login successfully");
     // Arrange
     process.env.BETFAIR_USERNAME = "testuser";
     process.env.BETFAIR_PASSWORD = "testpass";
@@ -164,7 +159,6 @@ describe("login", () => {
   }, 60000);
 
   it("handles login failure gracefully", async () => {
-    loggy.log("handles login failure gracefully");
     // Arrange
     process.env.BETFAIR_USERNAME = "testuser";
     process.env.BETFAIR_PASSWORD = "testpass";
@@ -209,7 +203,6 @@ describe("login", () => {
   }, 60000);
 
   it("handles login failure gracefully", async () => {
-    loggy.log("handles login failure gracefully");
     // Arrange
     process.env.BETFAIR_USERNAME = "testuser";
     process.env.BETFAIR_PASSWORD = "testpass";
@@ -230,8 +223,13 @@ describe("login", () => {
       all: jest.fn().mockResolvedValue([mockLoginButton]),
     } as unknown as Locator;
 
+    const mockSpanLocator = {
+      all: jest.fn().mockResolvedValue([]),
+    } as unknown as Locator;
+
     mockPage.locator.mockImplementation((selector) => {
       if (selector === "input") return mockLocator;
+      if (selector === "span") return mockSpanLocator;
       return {} as Locator;
     });
 
@@ -245,7 +243,6 @@ describe("login", () => {
   });
 
   it("handles selector wait failure", async () => {
-    loggy.log("handles selector wait failure");
     // Arrange
     process.env.BETFAIR_USERNAME = "testuser";
     process.env.BETFAIR_PASSWORD = "testpass";
